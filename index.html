@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>통복천 답사지도</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+@font-face{font-family:KoPub;src:url(font/kopub-Medium.woff2) format('woff2');font-weight:400 500;font-display:swap}
+@font-face{font-family:KoPub;src:url(font/kopub-Bold.woff2) format('woff2');font-weight:600 800;font-display:swap}
+:root{--ink:#16191f;--grey:#414F67;--line:#d5dae2;--soft:#E6E9EE;--red:#A93B47;--blue:#1f6fd1;--bg:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:KoPub,sans-serif;color:var(--ink);background:#eceef1;overscroll-behavior:none}
+#map{position:fixed;inset:0;background:#f4f5f7}
+.base{filter:grayscale(1) contrast(.82) brightness(1.06)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.top{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;align-items:center;z-index:1000;pointer-events:none}
+.top>*{pointer-events:auto}
+.title{background:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.who{margin-left:auto;background:var(--grey);color:#fff;border-radius:12px;padding:9px 14px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.gps{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 60px);z-index:1000;background:rgba(255,255,255,.92);border-radius:10px;padding:5px 10px;font-size:13px;color:var(--grey);box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.bar{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px;z-index:1000}
+.bar button{background:#fff;border-radius:14px;min-height:58px;font-size:14px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.bar button svg{width:22px;height:22px}
+.bar button.on{background:var(--blue);color:#fff}
+.bar .add{background:var(--red);color:#fff}
+.cross{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:900;pointer-events:none;display:none}
+.picking .cross{display:block}
+.pickbar{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:1001;display:none;gap:8px;grid-template-columns:1fr 1fr 1fr}
+.picking .pickbar{display:grid}.picking .bar{display:none}
+.pickbar button{min-height:58px;border-radius:14px;font-size:15px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.2);background:#fff}
+.pickbar .ok{background:var(--red);color:#fff}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 82px);z-index:1001;background:rgba(22,25,31,.85);color:#fff;font-size:14px;padding:8px 14px;border-radius:20px;display:none;white-space:nowrap}
+.picking .hint{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;z-index:2000;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -4px 24px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .2s}
+.sheet.open{transform:none}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1999;display:none}.dim.open{display:block}
+.sheet h2{margin:0 0 4px;font-size:20px}
+.sub{color:var(--grey);font-size:13px;margin-bottom:12px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fafbfc}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;min-height:48px;border-radius:12px;background:var(--soft);font-weight:700;font-size:15px;padding:0 12px}
+.btn.pri{background:var(--red);color:#fff}.btn.dk{background:var(--grey);color:#fff}
+.btn.del{flex:0 0 auto;color:var(--red);background:#fff;border:1px solid #e4c3c7}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.photos div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--soft)}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos button{position:absolute;right:3px;top:3px;width:28px;height:28px;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:28px}
+.list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.item{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:56px}
+.num{flex:none;min-width:44px;height:30px;border-radius:15px;background:var(--red);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.item .t{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .c{flex:none;font-size:12px;color:var(--grey)}
+.empty{color:var(--grey);font-size:14px;padding:16px 0}
+label.f{display:block;font-size:13px;color:var(--grey);margin:14px 0 6px}
+input[type=range]{width:100%}
+.note{font-size:13px;color:var(--grey);line-height:1.6;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px}
+.note b{color:var(--red)}
+.mk{width:auto!important;height:auto!important;background:none;border:0}
+.mk span{display:block;transform:translate(-50%,-100%);background:var(--red);color:#fff;font:700 13px KoPub,sans-serif;padding:4px 8px;border-radius:12px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap;position:relative}
+.mk span:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
+.mk.sel span{background:#1f6fd1}
+.me{width:20px!important;height:20px!important;margin:-10px 0 0 -10px!important;border-radius:50%;background:#1f6fd1;border:3px solid #fff;box-shadow:0 0 0 2px rgba(31,111,209,.35),0 1px 5px rgba(0,0,0,.4)}
+.leaflet-control-attribution{font-size:10px}
+.leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 78px)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:rgba(22,25,31,.9);color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:3000;display:none;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top"><div class="title">통복천 답사지도</div><button class="who" id="who">이름 설정</button></div>
+<div class="gps" id="gps">위치 확인 전</div>
+<svg class="cross" viewBox="0 0 44 44"><circle cx="22" cy="22" r="9" fill="none" stroke="#fff" stroke-width="5"/><circle cx="22" cy="22" r="9" fill="none" stroke="#A93B47" stroke-width="2.5"/><path d="M22 0v13M22 31v13M0 22h13M31 22h13" stroke="#fff" stroke-width="5"/><path d="M22 0v13M22 31v13M0 22h13M31 22h13" stroke="#A93B47" stroke-width="2.5"/></svg>
+<div class="hint" id="hint">지도를 움직여 십자선을 지점에 맞추세요</div>
+<div class="pickbar"><button id="pcancel">취소</button><button id="pme">내 위치로</button><button class="ok" id="pok">여기에 표시</button></div>
+<div class="bar">
+<button id="bloc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>내 위치</button>
+<button class="add" id="badd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M12 6.5v6M9 9.5h6"/></svg>마크 추가</button>
+<button id="blist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>목록</button>
+<button id="bset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>내보내기</button>
+</div>
+<div class="dim" id="dim"></div>
+
+<div class="sheet" id="sMark">
+<h2 id="mTitle">마크</h2><div class="sub" id="mSub"></div>
+<textarea id="mMemo" placeholder="메모 (촬영 대상, 방향, 특이사항 등)"></textarea>
+<div class="row"><button class="btn dk" id="mCam">카메라로 촬영</button><button class="btn" id="mGal">갤러리에서 선택</button></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" multiple hidden>
+<div class="photos" id="mPhotos"></div>
+<div class="row"><button class="btn del" id="mDel">삭제</button><button class="btn" id="mMove">위치 옮기기</button><button class="btn pri" id="mSave">저장</button></div>
+</div>
+
+<div class="sheet" id="sList"><h2>마크 목록</h2><div class="sub" id="lSub"></div><div class="list" id="lItems"></div></div>
+
+<div class="sheet" id="sSet">
+<h2>내보내기 · 설정</h2>
+<div class="sub" id="eSub"></div>
+<div class="row"><button class="btn pri" id="eZip">zip 파일 저장</button><button class="btn dk" id="eShare">카톡 등으로 보내기</button></div>
+<div class="note">답사가 끝나면 <b>꼭 내보내기</b>를 해주세요. 마크와 사진은 이 휴대폰의 크롬 안에만 저장되어 있어서, <b>크롬 인터넷 기록·사이트 데이터를 지우면 사라집니다.</b> 내보낸 zip(마크 위치·메모·사진)을 모아서 합칩니다.</div>
+<label class="f">배경지도 진하기 <span id="bgv"></span></label><input type="range" id="bg" min="0" max="100" step="5">
+<label class="f">계획도 진하기 <span id="plv"></span></label><input type="range" id="pl" min="30" max="100" step="5">
+<label class="f">작성자 이름</label><div class="row" style="margin-top:0"><input type="text" id="sName" placeholder="예: 홍길동"><button class="btn dk" id="sNameOk" style="flex:0 0 90px">변경</button></div>
+<div class="note">계획도: 2026.12.14 판넬도면(배치·모형) 기준. 휴대폰 GPS는 수 m 오차가 있을 수 있습니다.</div>
+</div>
+
+<div class="sheet" id="sName1"><h2>작성자 이름</h2><div class="sub">마크 번호 앞에 붙고, 내보낸 파일 이름에 들어갑니다.</div><input type="text" id="nm" placeholder="예: 홍길동"><div class="row"><button class="btn pri" id="nmOk">시작하기</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const stamp=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+let tt;const toast=m=>{const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- IndexedDB ---------- */
+let dbp;
+function db(){return dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('tongbok-survey',1);r.onupgradeneeded=()=>{r.result.createObjectStore('marks',{keyPath:'id'});r.result.createObjectStore('photos',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function tx(store,mode,fn){const d=await db();return new Promise((ok,no)=>{const t=d.transaction(store,mode);const s=t.objectStore(store);const r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})}
+const put=(s,v)=>tx(s,'readwrite',o=>o.put(v));
+const del=(s,k)=>tx(s,'readwrite',o=>o.delete(k));
+const all=s=>tx(s,'readonly',o=>o.getAll());
+const get=(s,k)=>tx(s,'readonly',o=>o.get(k));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ---------- map ---------- */
+const map=L.map('map',{zoomControl:false,maxZoom:21,minZoom:11,tap:true,attributionControl:true});
+const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,className:'base',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+let plan;
+fetch('meta.json').then(r=>r.json()).then(m=>{
+  const b=L.latLngBounds([m.bounds[0],m.bounds[1]],[m.bounds[2],m.bounds[3]]);
+  plan=L.tileLayer('t/{z}/{x}/{y}.webp',{minNativeZoom:13,maxNativeZoom:19,minZoom:11,maxZoom:21,bounds:b,tileSize:256,errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',zIndex:5}).addTo(map);
+  plan.setOpacity(LS.get('pl',100)/100);
+  const v=LS.get('view',null);
+  if(v)map.setView(v.c,v.z);else map.fitBounds(b);
+});
+map.on('moveend',()=>LS.set('view',{c:map.getCenter(),z:map.getZoom()}));
+const setBg=v=>{base.setOpacity(v/100);$('bgv').textContent=v+'%'};
+$('bg').value=LS.get('bg',55);setBg(+$('bg').value);
+$('bg').oninput=e=>{setBg(+e.target.value);LS.set('bg',+e.target.value)};
+$('pl').value=LS.get('pl',100);$('plv').textContent=$('pl').value+'%';
+$('pl').oninput=e=>{plan&&plan.setOpacity(e.target.value/100);$('plv').textContent=e.target.value+'%';LS.set('pl',+e.target.value)};
+
+/* ---------- GPS ---------- */
+let me=null,meM=null,meC=null,follow=false,wid=null;
+function startGps(){
+  if(wid!=null)return;
+  if(!navigator.geolocation){$('gps').textContent='이 브라우저는 위치를 지원하지 않습니다';return}
+  wid=navigator.geolocation.watchPosition(p=>{
+    me={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
+    const ll=[me.lat,me.lng];
+    if(!meM){meC=L.circle(ll,{radius:me.acc,color:'#1f6fd1',weight:1,fillOpacity:.12,interactive:false}).addTo(map);meM=L.marker(ll,{icon:L.divIcon({className:'me'}),interactive:false,zIndexOffset:1000}).addTo(map)}
+    else{meM.setLatLng(ll);meC.setLatLng(ll).setRadius(me.acc)}
+    $('gps').textContent='GPS 오차 약 '+Math.round(me.acc)+'m';
+    if(follow)map.panTo(ll,{animate:true});
+  },e=>{$('gps').textContent=e.code===1?'위치 권한이 꺼져 있습니다 (크롬 설정에서 허용)':'위치를 찾는 중…';if(e.code===1){wid=null}},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+startGps();
+$('bloc').onclick=()=>{startGps();follow=!follow;$('bloc').classList.toggle('on',follow);if(follow){if(me)map.setView([me.lat,me.lng],Math.max(map.getZoom(),18));else toast('위치를 찾는 중입니다')}};
+map.on('dragstart',()=>{if(follow){follow=false;$('bloc').classList.remove('on')}});
+
+/* ---------- marks ---------- */
+let marks=[],layers={},cur=null,curPhotos=[],removed=[],moving=null;
+const user=()=>LS.get('name','');
+const label=m=>`${m.name}-${pad(m.no)}`;
+function icon(m,sel){return L.divIcon({className:'mk'+(sel?' sel':''),html:`<span>${esc(label(m))}</span>`,iconSize:null})}
+function draw(m){if(layers[m.id])map.removeLayer(layers[m.id]);const k=L.marker([m.lat,m.lng],{icon:icon(m,cur&&cur.id===m.id),zIndexOffset:500}).addTo(map);k.on('click',()=>openMark(m.id));layers[m.id]=k}
+async function load(){marks=(await all('marks')).sort((a,b)=>a.no-b.no);marks.forEach(draw)}
+load().catch(()=>toast('저장소를 열 수 없습니다. 크롬 일반 창에서 열어주세요.'));
+
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+async function addMark(ll,src){
+  const no=marks.reduce((a,m)=>Math.max(a,m.no),0)+1;
+  const m={id:newId(),no,name:user(),lat:ll.lat,lng:ll.lng,acc:src==='gps'&&me?Math.round(me.acc):null,src,time:Date.now(),memo:'',photos:[]};
+  await put('marks',m);marks.push(m);draw(m);openMark(m.id);
+}
+/* pick mode */
+function pick(onOk){document.body.classList.add('picking');closeSheets();pickCb=onOk}
+let pickCb=null;
+const endPick=()=>{document.body.classList.remove('picking');pickCb=null;moving=null;$('hint').textContent='지도를 움직여 십자선을 지점에 맞추세요'};
+$('badd').onclick=()=>{if(!user()){askName();return}pick(ll=>addMark(ll,'map'))};
+$('pcancel').onclick=()=>{const m=moving;endPick();if(m)openMark(m)};
+$('pok').onclick=()=>{const f=pickCb;const c=map.getCenter();endPick();f&&f(c,'map')};
+$('pme').onclick=()=>{if(!me){toast('아직 내 위치를 찾지 못했습니다');return}const f=pickCb;endPick();f&&f(L.latLng(me.lat,me.lng),'gps')};
+map.on('contextmenu',e=>{if(document.body.classList.contains('picking'))return;if(!user()){askName();return}addMark(e.latlng,'map')});
+
+/* sheets */
+const sheets=['sMark','sList','sSet','sName1'];
+function openSheet(id){sheets.forEach(s=>$(s).classList.toggle('open',s===id));$('dim').classList.add('open')}
+function closeSheets(){sheets.forEach(s=>$(s).classList.remove('open'));$('dim').classList.remove('open');if(cur){const c=cur;cur=null;const m=marks.find(x=>x.id===c.id);if(m)draw(m)}}
+$('dim').onclick=()=>{if($('sName1').classList.contains('open')&&!user())return;if($('sMark').classList.contains('open'))saveMark(true);else closeSheets()};
+
+const urls=[];
+function thumbs(){urls.splice(0).forEach(u=>URL.revokeObjectURL(u));$('mPhotos').innerHTML=curPhotos.map((p,i)=>{const u=URL.createObjectURL(p.blob);urls.push(u);return `<div><img src="${u}" alt=""><button data-i="${i}" aria-label="사진 삭제">×</button></div>`}).join('');
+  $('mPhotos').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!confirm('이 사진을 지울까요?'))return;const p=curPhotos.splice(+b.dataset.i,1)[0];if(p.saved)removed.push(p.id);thumbs()})}
+async function openMark(id){
+  const m=marks.find(x=>x.id===id);if(!m)return;
+  const prev=cur;cur=m;if(prev&&prev.id!==m.id){const pm=marks.find(x=>x.id===prev.id);pm&&draw(pm)}draw(m);
+  $('mTitle').textContent=label(m);
+  $('mSub').textContent=`${stamp(m.time)} · ${m.src==='gps'?'내 위치(오차 약 '+m.acc+'m)':'지도에서 지정'} · ${m.lat.toFixed(6)}, ${m.lng.toFixed(6)}`;
+  $('mMemo').value=m.memo||'';removed=[];
+  curPhotos=[];for(const pid of m.photos){const p=await get('photos',pid);if(p)curPhotos.push({...p,saved:true})}
+  thumbs();openSheet('sMark');
+}
+async function addFiles(files){for(const f of files){if(!f.type.startsWith('image/'))continue;curPhotos.push({id:newId(),blob:f,type:f.type,time:Date.now(),lat:me?me.lat:null,lng:me?me.lng:null,acc:me?Math.round(me.acc):null,orig:f.name})}thumbs();await saveMark(false);toast('사진 '+files.length+'장 저장됨')}
+$('mCam').onclick=()=>$('fCam').click();$('mGal').onclick=()=>$('fGal').click();
+$('fCam').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('fGal').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+async function saveMark(close){
+  const m=cur;if(!m)return closeSheets();
+  m.memo=$('mMemo').value.trim();
+  for(const p of curPhotos)if(!p.saved){await put('photos',{id:p.id,mark:m.id,blob:p.blob,type:p.type,time:p.time,lat:p.lat,lng:p.lng,acc:p.acc,orig:p.orig});p.saved=true}
+  for(const id of removed)await del('photos',id);removed=[];
+  m.photos=curPhotos.map(p=>p.id);await put('marks',m);
+  if(close){closeSheets();toast(label(m)+' 저장됨')}
+}
+$('mSave').onclick=()=>saveMark(true);
+$('mDel').onclick=async()=>{const m=cur;if(!m||!confirm(label(m)+' 마크와 사진을 모두 지울까요?'))return;for(const id of m.photos)await del('photos',id);await del('marks',m.id);map.removeLayer(layers[m.id]);delete layers[m.id];marks=marks.filter(x=>x.id!==m.id);cur=null;closeSheets();toast('삭제했습니다')};
+$('mMove').onclick=async()=>{const m=cur;await saveMark(false);map.setView([m.lat,m.lng],Math.max(map.getZoom(),18));moving=m.id;$('hint').textContent=label(m)+' 새 위치에 십자선을 맞추세요';
+  pick(async(ll,src)=>{m.lat=ll.lat;m.lng=ll.lng;m.src=src;m.acc=src==='gps'&&me?Math.round(me.acc):null;await put('marks',m);draw(m);openMark(m.id)})};
+
+/* list */
+$('blist').onclick=()=>{
+  $('lSub').textContent=`${marks.length}개 · 사진 ${marks.reduce((a,m)=>a+m.photos.length,0)}장`;
+  $('lItems').innerHTML=marks.length?marks.map(m=>`<button class="item" data-id="${esc(m.id)}"><span class="num">${esc(label(m))}</span><span class="t">${esc(m.memo||'(메모 없음)')}</span><span class="c">사진 ${m.photos.length}</span></button>`).join(''):'<div class="empty">아직 마크가 없습니다. 아래 \'마크 추가\'를 누르거나 지도를 길게 누르세요.</div>';
+  $('lItems').querySelectorAll('.item').forEach(b=>b.onclick=()=>{const m=marks.find(x=>x.id===b.dataset.id);map.setView([m.lat,m.lng],Math.max(map.getZoom(),18));openMark(m.id)});
+  openSheet('sList')};
+
+/* name */
+function askName(){$('nm').value=user();openSheet('sName1');setTimeout(()=>$('nm').focus(),250)}
+const cleanName=s=>s.replace(/[\\/:*?"<>|&#'%]/g,'').trim().slice(0,12);
+$('nmOk').onclick=()=>{const v=cleanName($('nm').value);if(!v){toast('이름을 입력하세요');return}LS.set('name',v);$('who').textContent=v;closeSheets()};
+$('who').onclick=()=>$('bset').onclick();
+$('sNameOk').onclick=async()=>{const v=cleanName($('sName').value);if(!v)return;LS.set('name',v);$('who').textContent=v;for(const m of marks){m.name=v;await put('marks',m);draw(m)}toast('이름을 바꿨습니다')};
+if(user())$('who').textContent=user();else askName();
+
+/* export */
+$('bset').onclick=()=>{$('eSub').textContent=`${user()||'이름 없음'} · 마크 ${marks.length}개 · 사진 ${marks.reduce((a,m)=>a+m.photos.length,0)}장`;$('sName').value=user();openSheet('sSet')};
+async function buildZip(){
+  const z=new JSZip();const ph=z.folder('photos');const feats=[];
+  const rows=[['번호','작성자','위도','경도','위치지정','GPS오차(m)','작성시각','메모','사진수','사진파일']];
+  for(const m of marks){
+    const names=[];let k=0;
+    for(const pid of m.photos){const p=await get('photos',pid);if(!p)continue;k++;const ext=(p.type||'image/jpeg').split('/')[1].replace('jpeg','jpg');const fn=`${label(m)}_${k}.${ext}`;ph.file(fn,p.blob);names.push({file:'photos/'+fn,time:new Date(p.time).toISOString(),lat:p.lat,lng:p.lng,acc:p.acc,orig:p.orig})}
+    feats.push({type:'Feature',geometry:{type:'Point',coordinates:[+m.lng.toFixed(7),+m.lat.toFixed(7)]},properties:{id:m.id,label:label(m),no:m.no,name:m.name,src:m.src,acc:m.acc,time:new Date(m.time).toISOString(),memo:m.memo,photos:names}});
+    rows.push([label(m),m.name,m.lat.toFixed(7),m.lng.toFixed(7),m.src==='gps'?'내 위치':'지도 지정',m.acc??'',stamp(m.time),m.memo,names.length,names.map(n=>n.file).join(' ')]);
+  }
+  z.file('marks.geojson',JSON.stringify({type:'FeatureCollection',name:'통복천 답사 '+user(),features:feats},null,1));
+  z.file('marks.csv','﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n'));
+  const d=new Date();const fn=`통복천답사_${user()||'이름없음'}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.zip`;
+  return {blob:await z.generateAsync({type:'blob',compression:'STORE'}),fn};
+}
+$('eZip').onclick=async()=>{if(!marks.length){toast('내보낼 마크가 없습니다');return}toast('파일을 만드는 중…');const {blob,fn}=await buildZip();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('다운로드 폴더에 저장: '+fn)};
+$('eShare').onclick=async()=>{if(!marks.length){toast('내보낼 마크가 없습니다');return}toast('파일을 만드는 중…');const {blob,fn}=await buildZip();const f=new File([blob],fn,{type:'application/zip'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:fn})}catch(e){}}else toast('이 브라우저는 바로 보내기를 지원하지 않습니다. zip 파일 저장을 이용하세요.')};
+}
+</script>
+</body>
+</html>
