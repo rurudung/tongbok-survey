@@ -12,16 +12,20 @@
 :root{--ink:#16191f;--grey:#414F67;--line:#d5dae2;--soft:#E6E9EE;--red:#A93B47;--blue:#1f6fd1;--bg:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;font-family:KoPub,sans-serif;color:var(--ink);background:#eceef1;overscroll-behavior:none}
-#map{position:fixed;inset:0;background:#f4f5f7}
-.base{filter:grayscale(1) contrast(.82) brightness(1.06)}
+#map{position:fixed;inset:0;background:#fff}
+.base-map{filter:grayscale(1) contrast(.72) brightness(1.14)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-height:46px;border-radius:12px;background:var(--soft);font-weight:700;font-size:15px}
+.seg button.on{background:var(--grey);color:#fff}
+.seg button:disabled{opacity:.4}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .top{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;align-items:center;z-index:1000;pointer-events:none}
 .top>*{pointer-events:auto}
 .title{background:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .who{margin-left:auto;background:var(--grey);color:#fff;border-radius:12px;padding:9px 14px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .gps{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 60px);z-index:1000;background:rgba(255,255,255,.92);border-radius:10px;padding:5px 10px;font-size:13px;color:var(--grey);box-shadow:0 1px 6px rgba(0,0,0,.15)}
-.bar{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px;z-index:1000}
-.bar button{background:#fff;border-radius:14px;min-height:58px;font-size:14px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.bar{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;z-index:1000}
+.bar button{background:#fff;border-radius:14px;min-height:58px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .bar button svg{width:22px;height:22px}
 .bar button.on{background:var(--blue);color:#fff}
 .bar .add{background:var(--red);color:#fff}
@@ -56,6 +60,7 @@ textarea{min-height:84px;resize:vertical}
 .empty{color:var(--grey);font-size:14px;padding:16px 0}
 label.f{display:block;font-size:13px;color:var(--grey);margin:14px 0 6px}
 input[type=range]{width:100%}
+.row input[type=text]{flex:1;width:auto;min-width:0}
 .note{font-size:13px;color:var(--grey);line-height:1.6;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px}
 .note b{color:var(--red)}
 .mk{width:auto!important;height:auto!important;background:none;border:0}
@@ -80,6 +85,7 @@ input[type=range]{width:100%}
 <button class="add" id="badd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M12 6.5v6M9 9.5h6"/></svg>마크 추가</button>
 <button id="blist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>목록</button>
 <button id="bset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>내보내기</button>
+<button id="bopt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>설정</button>
 </div>
 <div class="dim" id="dim"></div>
 
@@ -96,10 +102,17 @@ input[type=range]{width:100%}
 <div class="sheet" id="sList"><h2>마크 목록</h2><div class="sub" id="lSub"></div><div class="list" id="lItems"></div></div>
 
 <div class="sheet" id="sSet">
-<h2>내보내기 · 설정</h2>
+<h2>내보내기</h2>
 <div class="sub" id="eSub"></div>
 <div class="row"><button class="btn pri" id="eZip">zip 파일 저장</button><button class="btn dk" id="eShare">카톡 등으로 보내기</button></div>
 <div class="note">답사가 끝나면 <b>꼭 내보내기</b>를 해주세요. 마크와 사진은 이 휴대폰의 크롬 안에만 저장되어 있어서, <b>크롬 인터넷 기록·사이트 데이터를 지우면 사라집니다.</b> 내보낸 zip(마크 위치·메모·사진)을 모아서 합칩니다.</div>
+</div>
+
+<div class="sheet" id="sOpt">
+<h2>설정</h2>
+<label class="f">배경지도</label>
+<div class="seg" id="bgSel"><button data-v="map">일반지도</button><button data-v="sat">위성지도</button><button data-v="none">없음</button></div>
+<div class="sub" id="satNote" style="margin:6px 0 0"></div>
 <label class="f">배경지도 진하기 <span id="bgv"></span></label><input type="range" id="bg" min="0" max="100" step="5">
 <label class="f">계획도 진하기 <span id="plv"></span></label><input type="range" id="pl" min="30" max="100" step="5">
 <label class="f">작성자 이름</label><div class="row" style="margin-top:0"><input type="text" id="sName" placeholder="예: 홍길동"><button class="btn dk" id="sNameOk" style="flex:0 0 90px">변경</button></div>
@@ -132,7 +145,16 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 
 /* ---------- map ---------- */
 const map=L.map('map',{zoomControl:false,maxZoom:21,minZoom:11,tap:true,attributionControl:true});
-const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,className:'base',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const VWORLD_KEY='';
+const VW='https://api.vworld.kr/req/wmts/1.0.0/'+VWORLD_KEY;
+const BASES={
+  map:VWORLD_KEY?L.tileLayer(VW+'/Base/{z}/{y}/{x}.png',{minNativeZoom:6,maxNativeZoom:19,maxZoom:21,className:'base-map',attribution:'&copy; 국토교통부 브이월드'})
+     :L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,className:'base-map',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}),
+  sat:VWORLD_KEY?L.tileLayer(VW+'/Satellite/{z}/{y}/{x}.jpeg',{minNativeZoom:6,maxNativeZoom:19,maxZoom:21,attribution:'&copy; 국토교통부 브이월드'}):null
+};
+const DEF={map:45,sat:85,none:0};
+let bgKind=LS.get('bgKind','map');if(!BASES[bgKind]&&bgKind!=='none')bgKind='map';
+let base=null;
 let plan;
 fetch('meta.json').then(r=>r.json()).then(m=>{
   const b=L.latLngBounds([m.bounds[0],m.bounds[1]],[m.bounds[2],m.bounds[3]]);
@@ -142,9 +164,18 @@ fetch('meta.json').then(r=>r.json()).then(m=>{
   if(v)map.setView(v.c,v.z);else map.fitBounds(b);
 });
 map.on('moveend',()=>LS.set('view',{c:map.getCenter(),z:map.getZoom()}));
-const setBg=v=>{base.setOpacity(v/100);$('bgv').textContent=v+'%'};
-$('bg').value=LS.get('bg',55);setBg(+$('bg').value);
-$('bg').oninput=e=>{setBg(+e.target.value);LS.set('bg',+e.target.value)};
+const setBg=v=>{if(base)base.setOpacity(v/100);$('bgv').textContent=v+'%'};
+function useBase(k){
+  if(base){map.removeLayer(base);base=null}
+  bgKind=k;LS.set('bgKind',k);
+  if(BASES[k]){base=BASES[k].addTo(map);base.bringToBack()}
+  const v=LS.get('bg_'+k,DEF[k]);$('bg').value=v;$('bg').disabled=!base;setBg(v);
+  document.querySelectorAll('#bgSel button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));
+}
+document.querySelectorAll('#bgSel button').forEach(b=>{if(b.dataset.v==='sat'&&!BASES.sat)b.disabled=true;b.onclick=()=>useBase(b.dataset.v)});
+$('satNote').textContent=BASES.sat?'':'위성지도는 브이월드 인증키 등록 후 사용할 수 있습니다.';
+useBase(bgKind);
+$('bg').oninput=e=>{setBg(+e.target.value);LS.set('bg_'+bgKind,+e.target.value)};
 $('pl').value=LS.get('pl',100);$('plv').textContent=$('pl').value+'%';
 $('pl').oninput=e=>{plan&&plan.setOpacity(e.target.value/100);$('plv').textContent=e.target.value+'%';LS.set('pl',+e.target.value)};
 
@@ -192,7 +223,7 @@ $('pme').onclick=()=>{if(!me){toast('아직 내 위치를 찾지 못했습니다
 map.on('contextmenu',e=>{if(document.body.classList.contains('picking'))return;if(!user()){askName();return}addMark(e.latlng,'map')});
 
 /* sheets */
-const sheets=['sMark','sList','sSet','sName1'];
+const sheets=['sMark','sList','sSet','sOpt','sName1'];
 function openSheet(id){sheets.forEach(s=>$(s).classList.toggle('open',s===id));$('dim').classList.add('open')}
 function closeSheets(){sheets.forEach(s=>$(s).classList.remove('open'));$('dim').classList.remove('open');if(cur){const c=cur;cur=null;const m=marks.find(x=>x.id===c.id);if(m)draw(m)}}
 $('dim').onclick=()=>{if($('sName1').classList.contains('open')&&!user())return;if($('sMark').classList.contains('open'))saveMark(true);else closeSheets()};
@@ -237,12 +268,13 @@ $('blist').onclick=()=>{
 function askName(){$('nm').value=user();openSheet('sName1');setTimeout(()=>$('nm').focus(),250)}
 const cleanName=s=>s.replace(/[\\/:*?"<>|&#'%]/g,'').trim().slice(0,12);
 $('nmOk').onclick=()=>{const v=cleanName($('nm').value);if(!v){toast('이름을 입력하세요');return}LS.set('name',v);$('who').textContent=v;closeSheets()};
-$('who').onclick=()=>$('bset').onclick();
+$('who').onclick=()=>$('bopt').onclick();
 $('sNameOk').onclick=async()=>{const v=cleanName($('sName').value);if(!v)return;LS.set('name',v);$('who').textContent=v;for(const m of marks){m.name=v;await put('marks',m);draw(m)}toast('이름을 바꿨습니다')};
 if(user())$('who').textContent=user();else askName();
 
 /* export */
-$('bset').onclick=()=>{$('eSub').textContent=`${user()||'이름 없음'} · 마크 ${marks.length}개 · 사진 ${marks.reduce((a,m)=>a+m.photos.length,0)}장`;$('sName').value=user();openSheet('sSet')};
+$('bset').onclick=()=>{$('eSub').textContent=`${user()||'이름 없음'} · 마크 ${marks.length}개 · 사진 ${marks.reduce((a,m)=>a+m.photos.length,0)}장`;openSheet('sSet')};
+$('bopt').onclick=()=>{$('sName').value=user();openSheet('sOpt')};
 async function buildZip(){
   const z=new JSZip();const ph=z.folder('photos');const feats=[];
   const rows=[['번호','작성자','위도','경도','위치지정','GPS오차(m)','작성시각','메모','사진수','사진파일']];
