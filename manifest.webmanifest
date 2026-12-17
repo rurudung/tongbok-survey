@@ -1,0 +1,33 @@
+{
+ "name": "통복천 현장조사",
+ "short_name": "통복천 현장조사",
+ "description": "통복천 생태하천 복원사업 현장조사용 계획도·위치·사진 기록",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "ko",
+ "theme_color": "#414F67",
+ "background_color": "#414F67",
+ "icons": [
+  {
+   "src": "icon/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

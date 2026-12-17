@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>통복천 답사지도</title>
+<title>통복천 현장조사</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#414F67">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon/icon-192.png">
+<link rel="apple-touch-icon" href="icon/apple-180.png">
 <link rel="stylesheet" href="lib/leaflet.css">
 <style>
 @font-face{font-family:KoPub;src:url(font/kopub-Medium.woff2) format('woff2');font-weight:400 500;font-display:swap}
@@ -75,7 +80,7 @@ input[type=range]{width:100%}
 </head>
 <body>
 <div id="map"></div>
-<div class="top"><div class="title">통복천 답사지도</div><button class="who" id="who">이름 설정</button></div>
+<div class="top"><div class="title">통복천 현장조사</div><button class="who" id="who">이름 설정</button></div>
 <div class="gps" id="gps">위치 확인 전</div>
 <svg class="cross" viewBox="0 0 44 44"><circle cx="22" cy="22" r="9" fill="none" stroke="#fff" stroke-width="5"/><circle cx="22" cy="22" r="9" fill="none" stroke="#A93B47" stroke-width="2.5"/><path d="M22 0v13M22 31v13M0 22h13M31 22h13" stroke="#fff" stroke-width="5"/><path d="M22 0v13M22 31v13M0 22h13M31 22h13" stroke="#A93B47" stroke-width="2.5"/></svg>
 <div class="hint" id="hint">지도를 움직여 십자선을 지점에 맞추세요</div>
@@ -110,6 +115,11 @@ input[type=range]{width:100%}
 
 <div class="sheet" id="sOpt">
 <h2>설정</h2>
+<div id="instBox" style="display:none"><button class="btn pri" id="inst" style="width:100%">휴대폰에 앱으로 설치</button><div class="sub" style="margin:6px 0 0">설치하면 홈 화면에 '통복천 현장조사' 아이콘이 생깁니다. 찍어둔 마크와 사진은 그대로 이어집니다.</div></div>
+<div class="sub" id="instHint" style="margin:0"></div>
+<label class="f">계획도 휴대폰에 저장 (신호 약한 곳 대비)</label>
+<div class="row" style="margin-top:0"><button class="btn dk" id="dlAll">계획도 전체 미리 받기</button></div>
+<div class="sub" id="dlInfo" style="margin:6px 0 0">한 번 본 부분은 자동으로 저장됩니다.</div>
 <label class="f">배경지도</label>
 <div class="seg" id="bgSel"><button data-v="map">일반지도</button><button data-v="sat">위성지도</button><button data-v="none">없음</button></div>
 <div class="sub" id="satNote" style="margin:6px 0 0"></div>
@@ -274,7 +284,39 @@ if(user())$('who').textContent=user();else askName();
 
 /* export */
 $('bset').onclick=()=>{$('eSub').textContent=`${user()||'이름 없음'} · 마크 ${marks.length}개 · 사진 ${marks.reduce((a,m)=>a+m.photos.length,0)}장`;openSheet('sSet')};
-$('bopt').onclick=()=>{$('sName').value=user();openSheet('sOpt')};
+$('bopt').onclick=()=>{$('sName').value=user();planStat();openSheet('sOpt')};
+
+/* ---------- app install + offline ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let deferred=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instBox').style.display='block';$('instHint').textContent=''});
+addEventListener('appinstalled',()=>{$('instBox').style.display='none';toast('설치했습니다. 홈 화면의 아이콘으로 여세요')});
+$('inst').onclick=async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r.outcome!=='accepted')$('instBox').style.display='block';else $('instBox').style.display='none'};
+if(!standalone)$('instHint').textContent='설치 버튼이 안 보이면 크롬 메뉴(⋮) → \'홈 화면에 추가\' 또는 \'앱 설치\'를 누르세요.';
+let TL=null;
+async function tileList(){if(!TL)TL=await fetch('tiles.json',{cache:'no-cache'}).then(r=>r.json());return TL}
+async function planStat(){
+  if(!('caches' in window)){$('dlInfo').textContent='이 브라우저는 저장을 지원하지 않습니다';$('dlAll').disabled=true;return}
+  try{const [l,c]=await Promise.all([tileList(),caches.open('plan-v2')]);const k=(await c.keys()).length;
+    $('dlInfo').textContent=`저장된 계획도 ${Math.min(k,l.length)} / ${l.length}칸`+(k>=l.length?' · 전체 저장 완료':' · 한 번 본 부분은 자동 저장');
+    if(k>=l.length)$('dlAll').textContent='계획도 전체 저장됨'}catch(e){}
+}
+let dling=false;
+$('dlAll').onclick=async()=>{
+  if(dling)return;dling=true;$('dlAll').disabled=true;
+  try{
+    const l=await tileList(),c=await caches.open('plan-v2');
+    const have=new Set((await c.keys()).map(r=>new URL(r.url).pathname.replace(/^.*?\/t\//,'t/')));
+    const todo=l.filter(p=>!have.has(p));let done=l.length-todo.length,fail=0,i=0;
+    const show=()=>{$('dlAll').textContent=`받는 중 ${Math.round(done/l.length*100)}%`;$('dlInfo').textContent=`${done} / ${l.length}칸`+(fail?` · 실패 ${fail}`:'')};
+    show();
+    const work=async()=>{while(i<todo.length){const p=todo[i++];try{const r=await fetch(p);if(r.ok){await c.put(p,r)}else fail++}catch(e){fail++}done++;if(done%20===0)show()}};
+    await Promise.all(Array.from({length:6},work));
+    show();$('dlAll').textContent=fail?'다시 받기 (실패분)':'계획도 전체 저장됨';toast(fail?`일부(${fail}칸)를 못 받았습니다. 다시 눌러주세요`:'계획도 전체를 저장했습니다');
+  }catch(e){toast('저장 중 문제가 생겼습니다. 인터넷 연결을 확인하세요');$('dlAll').textContent='계획도 전체 미리 받기'}
+  dling=false;$('dlAll').disabled=false;
+};
 async function buildZip(){
   const z=new JSZip();const ph=z.folder('photos');const feats=[];
   const rows=[['번호','작성자','위도','경도','위치지정','GPS오차(m)','작성시각','메모','사진수','사진파일']];
@@ -286,7 +328,7 @@ async function buildZip(){
   }
   z.file('marks.geojson',JSON.stringify({type:'FeatureCollection',name:'통복천 답사 '+user(),features:feats},null,1));
   z.file('marks.csv','﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n'));
-  const d=new Date();const fn=`통복천답사_${user()||'이름없음'}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.zip`;
+  const d=new Date();const fn=`통복천현장조사_${user()||'이름없음'}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.zip`;
   return {blob:await z.generateAsync({type:'blob',compression:'STORE'}),fn};
 }
 $('eZip').onclick=async()=>{if(!marks.length){toast('내보낼 마크가 없습니다');return}toast('파일을 만드는 중…');const {blob,fn}=await buildZip();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('다운로드 폴더에 저장: '+fn)};
