@@ -158,7 +158,7 @@ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catc
 /* ---------- map ---------- */
 const map=L.map('map',{zoomControl:false,maxZoom:21,minZoom:11,tap:true,attributionControl:true});
 const VWORLD_KEY='0A04C0CB-F755-4898-9F19-EF53DF2F2AEB';
-const SUPA_URL='', SUPA_KEY='';
+const SUPA_URL='https://grycwqjmagpgofhcsesy.supabase.co', SUPA_KEY='sb_publishable_v8IL1rkPvU5IgOyqirvdQg_N71DGKCH';
 const VW='https://api.vworld.kr/req/wmts/1.0.0/'+VWORLD_KEY;
 const BASES={
   map:VWORLD_KEY?L.tileLayer(VW+'/Base/{z}/{y}/{x}.png',{minNativeZoom:6,maxNativeZoom:19,maxZoom:21,className:'base-map',attribution:'&copy; 국토교통부 브이월드'})
