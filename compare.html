@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>배경지도 비교</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+@font-face{font-family:KoPub;src:url(font/kopub-Bold.woff2) format('woff2');font-weight:700}
+html,body{margin:0;height:100%;font-family:KoPub,sans-serif}
+.wrap{display:grid;grid-template-columns:1fr 1fr;height:100%}
+@media (max-width:700px){.wrap{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+.pane{position:relative;border:1px solid #c9ced6}
+.pane>div{position:absolute;inset:0;background:#fff}
+.tag{position:absolute;left:10px;top:10px;z-index:1000;background:#414F67;color:#fff;font-weight:700;font-size:15px;padding:7px 12px;border-radius:10px}
+.tog{position:fixed;right:10px;top:10px;z-index:2000;background:#fff;border:0;border-radius:10px;padding:9px 12px;font:700 14px KoPub,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.g .leaflet-tile-pane .bm{filter:grayscale(1) contrast(.72) brightness(1.14)}
+</style>
+</head>
+<body class="g">
+<button class="tog" id="tog">흑백 처리 끄기</button>
+<div class="wrap">
+<div class="pane"><div id="a"></div><span class="tag">오픈스트리트맵</span></div>
+<div class="pane"><div id="b"></div><span class="tag">브이월드</span></div>
+</div>
+<script src="lib/leaflet.js"></script>
+<script>
+{
+const K='0A04C0CB-F755-4898-9F19-EF53DF2F2AEB';
+const q=new URLSearchParams(location.search);
+const c=[+(q.get('lat')||37.0040),+(q.get('lng')||127.0909)],z=+(q.get('z')||17);
+const op=+(q.get('op')||45)/100;
+function mk(id,url,attr,opt){
+  const m=L.map(id,{zoomControl:false,maxZoom:21}).setView(c,z);
+  L.tileLayer(url,Object.assign({maxNativeZoom:19,maxZoom:21,className:'bm',opacity:op,attribution:attr},opt||{})).addTo(m);
+  L.tileLayer('t/{z}/{x}/{y}.webp',{minNativeZoom:13,maxNativeZoom:19,maxZoom:21,zIndex:5}).addTo(m);
+  return m}
+const a=mk('a','https://tile.openstreetmap.org/{z}/{x}/{y}.png','&copy; OpenStreetMap');
+const b=mk('b','https://api.vworld.kr/req/wmts/1.0.0/'+K+'/Base/{z}/{y}/{x}.png','&copy; 국토교통부 브이월드',{minNativeZoom:6});
+let lock=false;
+const sync=(s,t)=>s.on('move zoom',()=>{if(lock)return;lock=true;t.setView(s.getCenter(),s.getZoom(),{animate:false});lock=false});
+sync(a,b);sync(b,a);
+document.getElementById('tog').onclick=e=>{const on=document.body.classList.toggle('g');e.target.textContent=on?'흑백 처리 끄기':'흑백 처리 켜기'};
+}
+</script>
+</body>
+</html>
