@@ -27,11 +27,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .top{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;align-items:center;z-index:1000;pointer-events:none}
 .top>*{pointer-events:auto}
 .title{background:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-.who{margin-left:auto;background:var(--mine,#C6B3EC);color:#16191f;font-weight:700;border-radius:12px;padding:9px 14px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-.gps{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 60px);z-index:1000;background:rgba(255,255,255,.92);border-radius:10px;padding:5px 10px;font-size:13px;color:var(--grey);box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.tr{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.who{background:var(--mine,#C6B3EC);color:#16191f;font-weight:700;border-radius:12px;padding:9px 14px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.chkb{background:#fff;color:#16191f;font-weight:700;border-radius:12px;padding:7px 12px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.chk-t{font-size:15px;font-weight:700;margin:2px 0 4px}.chk-r{color:var(--grey);font-size:13px;margin-bottom:10px}
+.chk-p{font-size:15px;line-height:1.7;margin:0 0 6px;word-break:keep-all}
+.chk-back{min-height:40px;padding:0 12px;border-radius:10px;background:var(--soft);font-weight:700;font-size:14px;margin-bottom:10px}
+.gps{position:fixed;left:10px;max-width:calc(100vw - 150px);top:calc(env(safe-area-inset-top) + 60px);z-index:1000;background:rgba(255,255,255,.92);border-radius:10px;padding:5px 10px;font-size:13px;color:var(--grey);box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .bar{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;z-index:1000}
-.bar button{background:#fff;border-radius:14px;min-height:58px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.bar button svg{width:22px;height:22px}
+.bar button{background:#fff;border-radius:14px;min-height:58px;padding:0;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.bar button svg{display:block;flex:none;width:24px;height:24px;margin:0 auto;overflow:visible}
+.bar button span{display:block;width:100%;line-height:1;text-align:center;white-space:nowrap}
 .bar button.on{background:var(--blue);color:#fff}
 .bar .add{background:var(--red);color:#fff}
 .cross{position:fixed;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:900;pointer-events:none;display:none}
@@ -90,6 +96,17 @@ input[type=range]{width:100%}
 .pv .x{right:12px;top:calc(env(safe-area-inset-top) + 12px)}
 .pv .nv{top:50%;margin-top:-22px}.pv .pr{left:10px}.pv .nx{right:10px}
 .pv .cnt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);text-align:center;color:#fff;font-size:14px}
+/* section viewer: white sheet, drawing is rotated 90deg cw -> caption/arrows follow the landscape reading direction */
+.pv.sec{background:#fff}
+.pv #pvSvg{position:absolute;left:0;top:0;transform-origin:0 0;display:none;background:#fff}
+.pv.sec #pvSvg{display:block}.pv.sec img{display:none}
+.pv.sec .x,.pv.sec .nv{color:#16191f;background:rgba(65,79,103,.14)}
+.pv.sec .cnt{left:calc(env(safe-area-inset-left) + 22px);right:auto;top:50%;bottom:auto;color:#16191f;font-weight:700;font-size:15px;white-space:nowrap;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:12px;transform:translate(-50%,-50%) rotate(90deg)}
+.pv.sec .nv{left:50%;right:auto;margin:0 0 0 -22px;transform:rotate(90deg)}
+.pv.sec .pr{top:calc(env(safe-area-inset-top) + 12px)}
+.pv.sec .nx{top:auto;bottom:calc(env(safe-area-inset-bottom) + 12px)}
+.sta{background:none;border:0}
+.sta i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(65,79,103,.85);box-shadow:0 0 0 1px rgba(255,255,255,.6)}
 .me{width:20px!important;height:20px!important;margin:-10px 0 0 -10px!important;border-radius:50%;background:#1f6fd1;border:3px solid #fff;box-shadow:0 0 0 2px rgba(31,111,209,.35),0 1px 5px rgba(0,0,0,.4)}
 .leaflet-control-attribution{font-size:10px}
 .leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 78px)}
@@ -98,17 +115,17 @@ input[type=range]{width:100%}
 </head>
 <body>
 <div id="map"></div>
-<div class="top"><div class="title">통복천 현장조사</div><button class="who" id="who">이름 설정</button></div>
+<div class="top"><div class="title">통복천 현장조사</div><div class="tr"><button class="who" id="who">이름 설정</button><button class="chkb" id="bchk">현장확인사항</button></div></div>
 <div class="gps" id="gps">위치 확인 전</div>
 <div class="gps" id="sync" style="top:calc(env(safe-area-inset-top) + 96px);display:none"></div>
 <svg class="cross" viewBox="0 0 44 44"><circle cx="22" cy="22" r="9" fill="none" stroke="#fff" stroke-width="5"/><circle cx="22" cy="22" r="9" fill="none" stroke="#A93B47" stroke-width="2.5"/><path d="M22 0v13M22 31v13M0 22h13M31 22h13" stroke="#fff" stroke-width="5"/><path d="M22 0v13M22 31v13M0 22h13M31 22h13" stroke="#A93B47" stroke-width="2.5"/></svg>
 <div class="hint" id="hint">지도를 움직여 십자선을 지점에 맞추세요</div>
 <div class="pickbar"><button id="pcancel">취소</button><button id="pme">내 위치로</button><button class="ok" id="pok">여기에 표시</button></div>
 <div class="bar">
-<button id="bloc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>내 위치</button>
-<button class="add" id="badd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M12 6.5v6M9 9.5h6"/></svg>마크 추가</button>
-<button id="blist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>목록</button>
-<button id="bopt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>설정</button>
+<button id="bloc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>내 위치</span></button>
+<button class="add" id="badd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-7-6.2-7-11.5a7 7 0 0 1 14 0c0 5.3-7 11.5-7 11.5z"/><path d="M12 7v6M9 10h6"/></svg><span>마크 추가</span></button>
+<button id="blist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="4.5" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor" stroke="none"/><path d="M9.5 6H20M9.5 12H20M9.5 18H20"/></svg><span>목록</span></button>
+<button id="bopt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9.5M18.5 7H20M4 17h1.5M10.5 17H20"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span>설정</span></button>
 </div>
 <div class="dim" id="dim"></div>
 
@@ -122,6 +139,7 @@ input[type=range]{width:100%}
 <div class="row"><button class="btn sm" id="mMove">위치 옮기기</button><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mSave">저장</button></div>
 </div>
 
+<div class="sheet" id="sChk"><h2>현장확인사항</h2><div id="chkBody"></div></div>
 <div class="sheet" id="sList"><h2>마크 목록</h2><div class="sub" id="lSub"></div><div class="list" id="lItems"></div></div>
 
 <div class="sheet" id="sOpt">
@@ -145,7 +163,7 @@ input[type=range]{width:100%}
 <div class="sheet" id="sName1"><h2>작성자 이름</h2><div class="sub">마크 번호 앞에 붙고, 내보낸 파일 이름에 들어갑니다.</div><input type="text" id="nm" placeholder="예: 홍길동"><div class="row"><button class="btn pri" id="nmOk">시작하기</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="cfm" id="cfm"><div><p id="cfmT"></p><div class="row"><button class="btn" id="cfmN">아니오</button><button class="btn pri" id="cfmY">예</button></div></div></div>
-<div class="pv" id="pv"><img id="pvImg" alt=""><button class="x" id="pvX" aria-label="닫기">✕</button><button class="nv pr" id="pvP" aria-label="이전">‹</button><button class="nv nx" id="pvN" aria-label="다음">›</button><div class="cnt" id="pvC"></div></div>
+<div class="pv" id="pv"><img id="pvImg" alt=""><div id="pvSvg"></div><button class="x" id="pvX" aria-label="닫기">✕</button><button class="nv pr" id="pvP" aria-label="이전">‹</button><button class="nv nx" id="pvN" aria-label="다음">›</button><div class="cnt" id="pvC"></div></div>
 
 <script src="lib/leaflet.js"></script>
 <script src="lib/jszip.min.js"></script>
@@ -258,7 +276,7 @@ $('pme').onclick=()=>{if(!me){toast('아직 내 위치를 찾지 못했습니다
 map.on('contextmenu',e=>{if(document.body.classList.contains('picking'))return;if(!user()){askName();return}addMark(e.latlng,'map')});
 
 /* sheets */
-const sheets=['sMark','sList','sOpt','sName1'];
+const sheets=['sMark','sList','sOpt','sName1','sChk'];
 function openSheet(id){sheets.forEach(s=>$(s).classList.toggle('open',s===id));$('dim').classList.add('open')}
 function closeSheets(){sheets.forEach(s=>$(s).classList.remove('open'));$('dim').classList.remove('open');if(cur){const c=cur;cur=null;const m=marks.find(x=>x.id===c.id);if(m)draw(m)}}
 $('dim').onclick=()=>{if($('sName1').classList.contains('open')&&!user())return;if($('sMark').classList.contains('open'))saveMark(true);else closeSheets()};
@@ -303,6 +321,18 @@ $('mDel').onclick=async()=>{const m=cur;if(!m||!await ask('삭제하시겠습니
 $('mMove').onclick=async()=>{const m=cur;await saveMark(false);map.setView([m.lat,m.lng],Math.max(map.getZoom(),18));moving=m.id;$('hint').textContent=label(m)+' 새 위치에 십자선을 맞추세요';
   pick(async(ll,src)=>{m.lat=ll.lat;m.lng=ll.lng;m.src=src;m.acc=src==='gps'&&me?Math.round(me.acc):null;m.dirty=true;m.rev=(m.rev||0)+1;await put('marks',m);draw(m);sync.push();openMark(m.id)})};
 
+/* 현장확인사항 (2026_1218_평택_통복천_현장확인사항.hwpx) */
+const CHK=[
+ {t:'산책로',r:'',p:['산책로 확폭가능/불가능 구간 체크 (+불가 사유)','목교 노후도 체크, 2m 확폭 가능 여부 확인 (2m 인도교 신설 또는 확폭)','하도내 구조물, 맨홀 체크(철거여부 및 자전거도로 확폭에 걸리는지 체크)']},
+ {t:'너른물마당',r:'1+700 통복제2교 ~ 2+400 신동삭교',p:['옹벽상부 산책로설치 가능여부','스탠드 설치 위치 절토 가능여부']},
+ {t:'교량하부',r:'',p:['높이 및 컨디션 확인','사면에 구조물 설치가능여부 확인','칠원교하부 이동가능여부 확인','칠원교 합류부 목교 설치가능 여부 확인']},
+ {t:'생태시설',r:'',p:['악취저감가림막 출수구 규격','안내시설 종류 확인, 통합안내시설로 대체가능한지 확인.','2+620(동삭교옆) 생태관찰스탠드 설치가능여부']},
+ {t:'재이용수 공급 및 생태수로',r:'',p:['현재 방류구(벽천) 위치 및 집수정 설치 가능 여부','생태수로 3곳 위치별 고수부지 레벨 및 방류 가능 여부','생태수로 설치 가능 여건 (폭 5~10m 확보)']}];
+function chkList(){$('chkBody').innerHTML='<div class="list">'+CHK.map((c,i)=>`<button class="item" data-i="${i}"><span class="num" style="background:var(--soft)">${i+1}</span><span class="t">${esc(c.t)}</span><span class="c">${c.p.length}건</span></button>`).join('')+'</div>';
+  $('chkBody').querySelectorAll('.item').forEach(b=>b.onclick=()=>chkShow(+b.dataset.i))}
+function chkShow(i){const c=CHK[i];$('chkBody').innerHTML=`<button class="chk-back" id="chkBack">‹ 목록</button><div class="chk-t">${i+1}. ${esc(c.t)}</div>${c.r?`<div class="chk-r">${esc(c.r)}</div>`:''}`+c.p.map(x=>`<p class="chk-p">- ${esc(x)}</p>`).join('');
+  $('chkBack').onclick=chkList;$('sChk').scrollTop=0}
+$('bchk').onclick=()=>{chkList();openSheet('sChk')};
 /* list */
 $('blist').onclick=()=>{
   $('lSub').textContent=`${marks.length}개 · 사진 ${marks.reduce((a,m)=>a+m.photos.length,0)}장`;
@@ -329,24 +359,74 @@ paintMine();
 
 /* ---------- photo viewer (pinch / double-tap zoom) ---------- */
 let pvI=0,pvS=1,pvX=0,pvY=0,pvW=0,pvH=0;const pts=new Map();let pinch=null,lastTap=0,pvUrl=null;
-function pvFit(){const W=innerWidth,H=innerHeight;pvS=Math.min(W/pvW,H/pvH);pvX=(W-pvW*pvS)/2;pvY=(H-pvH*pvS)/2;pvApply()}
-function pvApply(){$('pvImg').style.transform=`translate(${pvX}px,${pvY}px) scale(${pvS})`}
-function pvShow(i){pvI=(i+curPhotos.length)%curPhotos.length;const p=curPhotos[pvI];if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}
-  const u=p.blob?(pvUrl=URL.createObjectURL(p.blob)):sync.url(p.path);const im=$('pvImg');im.onload=()=>{pvW=im.naturalWidth;pvH=im.naturalHeight;pvFit()};im.src=u;
-  $('pvC').textContent=`${pvI+1} / ${curPhotos.length}`;$('pvP').style.display=$('pvN').style.display=curPhotos.length>1?'block':'none'}
-function viewer(i){$('pv').classList.add('open');pvShow(i)}
-$('pvX').onclick=()=>{$('pv').classList.remove('open');$('pvImg').src='';if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}};
+let pvMode='photo';/* 'photo' = mark photos, 'sec' = station cross-sections */
+/* sec mode: keep the drawing clear of the caption (left strip), close button (top-right) and ‹ › buttons (top/bottom) */
+const pvIns=()=>pvMode==='sec'?{l:50,r:14,t:66,b:66}:{l:0,r:0,t:0,b:0};
+const pvMin=()=>{const q=pvIns();return Math.min((innerWidth-q.l-q.r)/pvW,(innerHeight-q.t-q.b)/pvH)};
+function pvFit(){const q=pvIns(),W=innerWidth-q.l-q.r,H=innerHeight-q.t-q.b;pvS=Math.min(W/pvW,H/pvH);pvX=q.l+(W-pvW*pvS)/2;pvY=q.t+(H-pvH*pvS)/2;pvApply()}
+function pvApply(){$(pvMode==='sec'?'pvSvg':'pvImg').style.transform=`translate(${pvX}px,${pvY}px) scale(${pvS})`}
+/* sections are drawn inline (shadow root) so the page's KoPub @font-face applies to their text; page CSS/ids stay isolated */
+const pvSh=$('pvSvg').attachShadow({mode:'open'});
+let secTok=0;
+function secLoad(src){const t=++secTok;pvSh.innerHTML='';
+  fetch(src).then(r=>{if(!r.ok)throw 0;return r.text()}).then(txt=>{if(t!==secTok)return;
+    const d=new DOMParser().parseFromString(txt,'image/svg+xml'),sv=d.documentElement;if(!sv||sv.localName!=='svg')throw 0;
+    sv.querySelectorAll('script,foreignObject').forEach(n=>n.remove());
+    sv.querySelectorAll('*').forEach(n=>{for(const a of [...n.attributes])if(/^on/i.test(a.name))n.removeAttribute(a.name)});
+    sv.setAttribute('width','100%');sv.setAttribute('height','100%');sv.style.display='block';
+    pvSh.innerHTML='<style>:host{font-family:KoPub,sans-serif}</style>';pvSh.appendChild(document.importNode(sv,true))})
+  .catch(()=>{if(t===secTok)toast('단면도를 불러오지 못했습니다 (인터넷 연결 확인)')})}
+function pvShow(i){const n=pvMode==='sec'?secKeys.length:curPhotos.length;if(!n)return;pvI=(i+n)%n;if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}
+  const im=$('pvImg');
+  if(pvMode==='sec'){const k=secKeys[pvI],s=SEC[k];
+    // SVG: naturalWidth may be 0 -> use viewBox size from index.json as layout size
+    pvW=+s.w||1000;pvH=+s.h||1000;const h=$('pvSvg');h.style.width=pvW+'px';h.style.height=pvH+'px';pvFit();secLoad(encodeURI(s.svg));
+    $('pvC').textContent=k+' 횡단면'}
+  else{const p=curPhotos[pvI];
+    const u=p.blob?(pvUrl=URL.createObjectURL(p.blob)):sync.url(p.path);im.onload=()=>{pvW=im.naturalWidth;pvH=im.naturalHeight;pvFit()};im.src=u;
+    $('pvC').textContent=`${pvI+1} / ${n}`}
+  $('pvP').style.display=$('pvN').style.display=n>1?'block':'none'}
+/* Android back button closes the viewer instead of leaving the app */
+const pvPush=()=>{if(!$('pv').classList.contains('open'))history.pushState({pv:1},'')};
+function viewer(i){pvPush();pvMode='photo';$('pv').classList.remove('sec');$('pv').classList.add('open');pvShow(i)}
+function secViewer(k){const i=secKeys.indexOf(k);if(i<0)return;pvPush();pvMode='sec';$('pv').classList.add('sec','open');pvShow(i)}
+addEventListener('popstate',()=>{if($('pv').classList.contains('open'))pvClose()});
+$('pvX').onclick=()=>{if(history.state&&history.state.pv)history.back();else pvClose()};
+function pvClose(){$('pv').classList.remove('open','sec');const im=$('pvImg');im.onload=null;im.removeAttribute('src');secTok++;pvSh.innerHTML='';pvMode='photo';if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}}
+addEventListener('resize',()=>{if($('pv').classList.contains('open')&&pvW)pvFit()});
 $('pvP').onclick=()=>pvShow(pvI-1);$('pvN').onclick=()=>pvShow(pvI+1);
-const zoomAt=(cx,cy,ns)=>{const min=Math.min(innerWidth/pvW,innerHeight/pvH);ns=Math.max(min,Math.min(min*8,ns));pvX=cx-(cx-pvX)*ns/pvS;pvY=cy-(cy-pvY)*ns/pvS;pvS=ns;pvApply()};
+const zoomAt=(cx,cy,ns)=>{const min=pvMin();ns=Math.max(min,Math.min(min*(pvMode==='sec'?12:8),ns));pvX=cx-(cx-pvX)*ns/pvS;pvY=cy-(cy-pvY)*ns/pvS;pvS=ns;pvApply()};
 $('pv').addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;$('pv').setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:pvS}}
-  else{const t=Date.now();if(t-lastTap<300){const min=Math.min(innerWidth/pvW,innerHeight/pvH);if(pvS>min*1.05)pvFit();else zoomAt(e.clientX,e.clientY,min*3)}lastTap=t}});
+  else{const t=Date.now();if(t-lastTap<300){const min=pvMin();if(pvS>min*1.05)pvFit();else zoomAt(e.clientX,e.clientY,min*3)}lastTap=t}});
 $('pv').addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId);const n={x:e.clientX,y:e.clientY};pts.set(e.pointerId,n);
   if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.s*d/pinch.d)}
   else if(pts.size===1){pvX+=n.x-o.x;pvY+=n.y-o.y;pvApply()}});
 const pvUp=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};
 $('pv').addEventListener('pointerup',pvUp);$('pv').addEventListener('pointercancel',pvUp);
 $('pv').addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,pvS*(e.deltaY<0?1.2:1/1.2))},{passive:false});
+
+/* ---------- station cross-sections (sections/index.json) ---------- */
+let SEC={},secKeys=[];
+const staNo=k=>{const m=/(\d+)\+(\d+(?:\.\d+)?)/.exec(k);return m?(+m[1])*1000+(+m[2]):NaN};
+const staLayer=L.layerGroup();
+/* tap areas overlap when stations are close (z16-17): open the station nearest to the actual tap point */
+function nearSta(e,k){const oe=e.originalEvent;if(!oe||oe.clientX==null)return k;const r=map.getContainer().getBoundingClientRect(),px=L.point(oe.clientX-r.left,oe.clientY-r.top);
+  let best=k,bd=Infinity;for(const [kk,v] of Object.entries(SEC)){if(v.lat==null)continue;const d=map.latLngToContainerPoint([v.lat,v.lng]).distanceTo(px);if(d<bd){bd=d;best=kk}}return bd<30?best:k}
+map.createPane('sta');map.getPane('sta').style.zIndex=590;/* below mark pins (markerPane 600) */
+const staIcon=L.divIcon({className:'sta',iconSize:[44,44],iconAnchor:[22,22],html:'<i></i>'});
+const staShow=()=>{const z=map.getZoom()>=15;if(z&&!map.hasLayer(staLayer))staLayer.addTo(map);else if(!z&&map.hasLayer(staLayer))map.removeLayer(staLayer)};
+fetch('sections/index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  SEC={};for(const [k,v] of Object.entries(d||{}))if(v&&isFinite(v.lat)&&isFinite(v.lng)&&v.svg)SEC[k]=v;
+  secKeys=Object.keys(SEC).sort((a,b)=>{const x=staNo(a),y=staNo(b);return isFinite(x)&&isFinite(y)&&x!==y?x-y:a.localeCompare(b,'ko',{numeric:true})});
+  for(const k of secKeys){const v=SEC[k];
+    const mk=L.marker([v.lat,v.lng],{icon:staIcon,pane:'sta',title:k+' 횡단면',keyboard:false});
+    mk.on('click',e=>{if(document.body.classList.contains('picking'))return;secViewer(nearSta(e,k))});
+    mk.on('contextmenu',e=>map.fire('contextmenu',e));/* keep long-press-to-add working on top of a station dot */
+    staLayer.addLayer(mk)}
+  staShow();
+}).catch(()=>{});
+map.on('zoomend',staShow);
 
 /* ---------- shared storage (Supabase) ---------- */
 const sync=(()=>{
@@ -437,19 +517,29 @@ addEventListener('appinstalled',()=>{$('instBox').style.display='none';toast('�
 $('inst').onclick=async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r.outcome!=='accepted')$('instBox').style.display='block';else $('instBox').style.display='none'};
 if(!standalone)$('instHint').textContent='설치 버튼이 안 보이면 크롬 메뉴(⋮) → \'홈 화면에 추가\' 또는 \'앱 설치\'를 누르세요.';
 let TL=null;
-async function tileList(){if(!TL)TL=await fetch('tiles.json',{cache:'no-cache'}).then(r=>r.json());return TL}
+const PLAN_CACHE='plan-v6';
+const BASE=new URL('.',location.href).pathname;
+const rel=u=>{const p=new URL(u,location.href).pathname;return p.startsWith(BASE)?p.slice(BASE.length):p};
+async function tileList(){if(!TL){
+  const t=await fetch('tiles.json',{cache:'no-cache'}).then(r=>r.json());
+  // cross-sections: index.json + every svg (optional)
+  let s=[];try{const d=await fetch('sections/index.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+    s=['sections/index.json',...Object.values(d||{}).map(v=>v&&v.svg).filter(Boolean)]}catch(e){}
+  TL=[...new Set([...t,...s].map(rel))]}
+  return TL}
+const cachedSet=async c=>new Set((await c.keys()).map(r=>rel(r.url)));
 async function planStat(){
   if(!('caches' in window)){$('dlInfo').textContent='이 브라우저는 저장을 지원하지 않습니다';$('dlAll').disabled=true;return}
-  try{const [l,c]=await Promise.all([tileList(),caches.open('plan-v4')]);const k=(await c.keys()).length;
-    $('dlInfo').textContent=`${Math.min(k,l.length)} / ${l.length}칸 저장`+(k>=l.length?'':' · 본 부분은 자동 저장');
+  try{const [l,c]=await Promise.all([tileList(),caches.open(PLAN_CACHE)]);const have=await cachedSet(c);const k=l.filter(p=>have.has(p)).length;
+    $('dlInfo').textContent=`${k} / ${l.length}칸 저장`+(k>=l.length?'':' · 본 부분은 자동 저장');
     if(k>=l.length)$('dlAll').textContent='미리 받기 완료'}catch(e){}
 }
 let dling=false;
 $('dlAll').onclick=async()=>{
   if(dling)return;dling=true;$('dlAll').disabled=true;
   try{
-    const l=await tileList(),c=await caches.open('plan-v4');
-    const have=new Set((await c.keys()).map(r=>new URL(r.url).pathname.replace(/^.*?\/t\//,'t/')));
+    const l=await tileList(),c=await caches.open(PLAN_CACHE);
+    const have=await cachedSet(c);
     const todo=l.filter(p=>!have.has(p));let done=l.length-todo.length,fail=0,i=0;
     const show=()=>{$('dlAll').textContent=`받는 중 ${Math.round(done/l.length*100)}%`;$('dlInfo').textContent=`${done} / ${l.length}칸`+(fail?` · 실패 ${fail}`:'')};
     show();
