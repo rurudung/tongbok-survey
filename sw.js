@@ -1,5 +1,5 @@
 // 통복천 현장조사 - service worker
-const SHELL='shell-v6', PLAN='plan-v2';
+const SHELL='shell-v7', PLAN='plan-v3';
 const SHELL_FILES=['./','index.html','manifest.webmanifest','meta.json','lib/leaflet.js','lib/leaflet.css','lib/jszip.min.js','lib/supabase.js','font/kopub-Medium.woff2','font/kopub-Bold.woff2','icon/icon-192.png','icon/icon-512.png','icon/maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(SHELL).then(c=>c.addAll(SHELL_FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==SHELL&&k!==PLAN).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

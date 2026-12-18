@@ -27,9 +27,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .top{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:flex;gap:8px;align-items:center;z-index:1000;pointer-events:none}
 .top>*{pointer-events:auto}
 .title{background:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-.who{margin-left:auto;background:var(--grey);color:#fff;border-radius:12px;padding:9px 14px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.who{margin-left:auto;background:var(--mine,#C6B3EC);color:#16191f;font-weight:700;border-radius:12px;padding:9px 14px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .gps{position:fixed;left:10px;top:calc(env(safe-area-inset-top) + 60px);z-index:1000;background:rgba(255,255,255,.92);border-radius:10px;padding:5px 10px;font-size:13px;color:var(--grey);box-shadow:0 1px 6px rgba(0,0,0,.15)}
-.bar{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;z-index:1000}
+.bar{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;z-index:1000}
 .bar button{background:#fff;border-radius:14px;min-height:58px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .bar button svg{width:22px;height:22px}
 .bar button.on{background:var(--blue);color:#fff}
@@ -59,7 +59,7 @@ textarea{min-height:84px;resize:vertical}
 .photos button{position:absolute;right:3px;top:3px;width:28px;height:28px;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:28px}
 .list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .item{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:56px}
-.num{flex:none;min-width:44px;height:30px;border-radius:15px;background:var(--red);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.num{flex:none;min-width:44px;height:30px;border-radius:15px;background:#ddd;color:#16191f;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0 8px}
 .item .t{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .c{flex:none;font-size:12px;color:var(--grey)}
 .empty{color:var(--grey);font-size:14px;padding:16px 0}
@@ -68,10 +68,28 @@ input[type=range]{width:100%}
 .row input[type=text]{flex:1;width:auto;min-width:0}
 .note{font-size:13px;color:var(--grey);line-height:1.6;background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px}
 .note b{color:var(--red)}
-.mk{width:auto!important;height:auto!important;background:none;border:0}
-.mk span{display:block;transform:translate(-50%,-100%);background:var(--red);color:#fff;font:700 13px KoPub,sans-serif;padding:4px 8px;border-radius:12px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap;position:relative}
-.mk span:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
-.mk.sel span{background:#1f6fd1}
+.pin{background:none;border:0}
+.pin svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.num{color:#16191f!important}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.sw{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.sw button{aspect-ratio:1;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
+.sw button.on{border:3px solid #16191f}
+.sm{flex:0 0 auto!important;min-height:40px!important;font-size:14px!important;padding:0 14px!important}
+.mhead{display:flex;align-items:flex-start;gap:10px}.mhead h2{flex:1}
+.mdel{color:var(--red);font-weight:700;font-size:15px;padding:6px 4px;min-height:40px}
+.cfm{position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:24px}
+.cfm.open{display:flex}
+.cfm>div{background:#fff;border-radius:16px;padding:22px 18px 16px;width:min(340px,100%);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.cfm p{margin:0 0 18px;font-size:17px;font-weight:700;text-align:center;line-height:1.5}
+.cfm .row{margin:0}
+.pv{position:fixed;inset:0;z-index:5000;background:#000;display:none;touch-action:none;overflow:hidden}
+.pv.open{display:block}
+.pv img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+.pv .x,.pv .nv{position:absolute;z-index:2;color:#fff;background:rgba(255,255,255,.18);border-radius:22px;min-width:44px;height:44px;font-size:22px}
+.pv .x{right:12px;top:calc(env(safe-area-inset-top) + 12px)}
+.pv .nv{top:50%;margin-top:-22px}.pv .pr{left:10px}.pv .nx{right:10px}
+.pv .cnt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);text-align:center;color:#fff;font-size:14px}
 .me{width:20px!important;height:20px!important;margin:-10px 0 0 -10px!important;border-radius:50%;background:#1f6fd1;border:3px solid #fff;box-shadow:0 0 0 2px rgba(31,111,209,.35),0 1px 5px rgba(0,0,0,.4)}
 .leaflet-control-attribution{font-size:10px}
 .leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 78px)}
@@ -90,48 +108,44 @@ input[type=range]{width:100%}
 <button id="bloc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>내 위치</button>
 <button class="add" id="badd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M12 6.5v6M9 9.5h6"/></svg>마크 추가</button>
 <button id="blist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>목록</button>
-<button id="bset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>내보내기</button>
 <button id="bopt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>설정</button>
 </div>
 <div class="dim" id="dim"></div>
 
 <div class="sheet" id="sMark">
-<h2 id="mTitle">마크</h2><div class="sub" id="mSub"></div>
+<div class="mhead"><h2 id="mTitle">마크</h2><button class="mdel" id="mDel">삭제</button></div><div class="sub" id="mSub"></div>
 <textarea id="mMemo" placeholder="메모 (촬영 대상, 방향, 특이사항 등)"></textarea>
 <div class="row"><button class="btn dk" id="mCam">카메라로 촬영</button><button class="btn" id="mGal">갤러리에서 선택</button></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fGal" accept="image/*" multiple hidden>
 <div class="photos" id="mPhotos"></div>
-<div class="row"><button class="btn del" id="mDel">삭제</button><button class="btn" id="mMove">위치 옮기기</button><button class="btn pri" id="mSave">저장</button></div>
+<div class="row"><button class="btn sm" id="mMove">위치 옮기기</button><button class="btn" id="mCancel">취소</button><button class="btn pri" id="mSave">저장</button></div>
 </div>
 
 <div class="sheet" id="sList"><h2>마크 목록</h2><div class="sub" id="lSub"></div><div class="list" id="lItems"></div></div>
-
-<div class="sheet" id="sSet">
-<h2>내보내기</h2>
-<div class="sub" id="eSub"></div>
-<div class="row"><button class="btn pri" id="eZip">zip 파일 저장</button><button class="btn dk" id="eShare">카톡 등으로 보내기</button></div>
-<div class="note">답사가 끝나면 <b>꼭 내보내기</b>를 해주세요. 마크와 사진은 이 휴대폰의 크롬 안에만 저장되어 있어서, <b>크롬 인터넷 기록·사이트 데이터를 지우면 사라집니다.</b> 내보낸 zip(마크 위치·메모·사진)을 모아서 합칩니다.</div>
-</div>
 
 <div class="sheet" id="sOpt">
 <h2>설정</h2>
 <div id="instBox" style="display:none"><button class="btn pri" id="inst" style="width:100%">휴대폰에 앱으로 설치</button><div class="sub" style="margin:6px 0 0">설치하면 홈 화면에 '통복천 현장조사' 아이콘이 생깁니다. 찍어둔 마크와 사진은 그대로 이어집니다.</div></div>
 <div class="sub" id="instHint" style="margin:0"></div>
-<label class="f">계획도 휴대폰에 저장 (신호 약한 곳 대비)</label>
-<div class="row" style="margin-top:0"><button class="btn dk" id="dlAll">계획도 전체 미리 받기</button></div>
-<div class="sub" id="dlInfo" style="margin:6px 0 0">한 번 본 부분은 자동으로 저장됩니다.</div>
+<label class="f">내 마크 색</label>
+<div class="sw" id="swatch"></div>
 <label class="f">배경지도</label>
 <div class="seg" id="bgSel"><button data-v="map">일반지도</button><button data-v="sat">위성지도</button><button data-v="none">없음</button></div>
 <div class="sub" id="satNote" style="margin:6px 0 0"></div>
 <label class="f">배경지도 진하기 <span id="bgv"></span></label><input type="range" id="bg" min="0" max="100" step="5">
-<label class="f">계획도 진하기 <span id="plv"></span></label><input type="range" id="pl" min="30" max="100" step="5">
+<label class="f">계획도 진하기 <span id="plv"></span></label><input type="range" id="pl" min="0" max="100" step="5">
+<label class="f">계획도 휴대폰에 저장 (신호 약한 곳 대비)</label>
+<div class="row" style="margin-top:0;align-items:center"><button class="btn dk sm" id="dlAll">계획도 미리 받기</button><span class="sub" id="dlInfo" style="margin:0;flex:1">한 번 본 부분은 자동 저장</span></div>
+<label class="f">내보내기 <span id="eSub"></span></label>
+<div class="row" style="margin-top:0"><button class="btn sm" id="eZip">zip 저장</button><button class="btn sm" id="eShare">카톡 등으로 보내기</button></div>
 <label class="f">작성자 이름</label><div class="row" style="margin-top:0"><input type="text" id="sName" placeholder="예: 홍길동"><button class="btn dk" id="sNameOk" style="flex:0 0 90px">변경</button></div>
-<div class="note">계획도: 2026.12.14 판넬도면(배치·모형) 기준. 휴대폰 GPS는 수 m 오차가 있을 수 있습니다.</div>
 </div>
 
 <div class="sheet" id="sName1"><h2>작성자 이름</h2><div class="sub">마크 번호 앞에 붙고, 내보낸 파일 이름에 들어갑니다.</div><input type="text" id="nm" placeholder="예: 홍길동"><div class="row"><button class="btn pri" id="nmOk">시작하기</button></div></div>
 <div class="toast" id="toast"></div>
+<div class="cfm" id="cfm"><div><p id="cfmT"></p><div class="row"><button class="btn" id="cfmN">아니오</button><button class="btn pri" id="cfmY">예</button></div></div></div>
+<div class="pv" id="pv"><img id="pvImg" alt=""><button class="x" id="pvX" aria-label="닫기">✕</button><button class="nv pr" id="pvP" aria-label="이전">‹</button><button class="nv nx" id="pvN" aria-label="다음">›</button><div class="cnt" id="pvC"></div></div>
 
 <script src="lib/leaflet.js"></script>
 <script src="lib/jszip.min.js"></script>
@@ -142,6 +156,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pad=n=>String(n).padStart(2,'0');
 const stamp=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const PAL=[['코랄','#F7A1A1'],['살구','#F9C38B'],['레몬','#F4E285'],['연두','#B5E48C'],['민트','#8EDCC8'],['하늘','#9CCBF2'],['라벤더','#C6B3EC'],['분홍','#F2AED8']];
+const ask=t=>new Promise(r=>{$('cfmT').textContent=t;$('cfm').classList.add('open');const done=v=>{$('cfm').classList.remove('open');$('cfmY').onclick=$('cfmN').onclick=null;r(v)};$('cfmY').onclick=()=>done(true);$('cfmN').onclick=()=>done(false)});
 let tt;const toast=m=>{const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600)};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
@@ -215,7 +231,12 @@ let marks=[],layers={},cur=null,curPhotos=[],removed=[],moving=null;
 const DEV=LS.get('dev','')||(()=>{const d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);LS.set('dev',d);return d})();
 const user=()=>LS.get('name','');
 const label=m=>`${m.name}-${pad(m.no)}`;
-function icon(m,sel){return L.divIcon({className:'mk'+(sel?' sel':''),html:`<span>${esc(label(m))}</span>`,iconSize:null})}
+const hashCol=n=>{let h=0;for(const c of String(n||''))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length][1]};
+const myColor=()=>LS.get('color','')||hashCol(user());
+const colOf=m=>(m.dev===DEV||(!m.dev&&m.name===user()))?myColor():(m.color||hashCol(m.name));
+const safeCol=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#C6B3EC';
+function icon(m,sel){const c=safeCol(colOf(m)),w=sel?36:28,h=sel?49:38;
+  return L.divIcon({className:'pin',iconSize:[w,h],iconAnchor:[w/2,h],html:`<svg viewBox="0 0 28 38"><path d="M14 37C14 37 2.5 22.5 2.5 13.5A11.5 11.5 0 0 1 25.5 13.5C25.5 22.5 14 37 14 37Z" fill="${c}" stroke="${sel?'#16191f':'#2b3445'}" stroke-width="${sel?2.4:1.6}"/><circle cx="14" cy="13.5" r="4.6" fill="#fff" stroke="#2b3445" stroke-width="1.2"/></svg>`})}
 function draw(m){if(layers[m.id])map.removeLayer(layers[m.id]);const k=L.marker([m.lat,m.lng],{icon:icon(m,cur&&cur.id===m.id),zIndexOffset:500}).addTo(map);k.on('click',()=>openMark(m.id));layers[m.id]=k}
 async function load(){marks=(await all('marks')).sort((a,b)=>a.name===b.name?a.no-b.no:a.name<b.name?-1:1);marks.forEach(draw)}
 const loaded=load().catch(()=>toast('저장소를 열 수 없습니다. 크롬 일반 창에서 열어주세요.'));
@@ -223,7 +244,7 @@ const loaded=load().catch(()=>toast('저장소를 열 수 없습니다. 크롬 �
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 async function addMark(ll,src){
   const no=marks.filter(m=>m.name===user()).reduce((a,m)=>Math.max(a,m.no),0)+1;
-  const m={id:newId(),no,name:user(),dev:DEV,lat:ll.lat,lng:ll.lng,acc:src==='gps'&&me?Math.round(me.acc):null,src,time:Date.now(),memo:'',photos:[],dirty:true,rev:1};
+  const m={id:newId(),no,name:user(),dev:DEV,color:myColor(),lat:ll.lat,lng:ll.lng,acc:src==='gps'&&me?Math.round(me.acc):null,src,time:Date.now(),memo:'',photos:[],dirty:true,rev:1};
   await put('marks',m);marks.push(m);draw(m);openMark(m.id);sync.push();
 }
 /* pick mode */
@@ -237,16 +258,17 @@ $('pme').onclick=()=>{if(!me){toast('아직 내 위치를 찾지 못했습니다
 map.on('contextmenu',e=>{if(document.body.classList.contains('picking'))return;if(!user()){askName();return}addMark(e.latlng,'map')});
 
 /* sheets */
-const sheets=['sMark','sList','sSet','sOpt','sName1'];
+const sheets=['sMark','sList','sOpt','sName1'];
 function openSheet(id){sheets.forEach(s=>$(s).classList.toggle('open',s===id));$('dim').classList.add('open')}
 function closeSheets(){sheets.forEach(s=>$(s).classList.remove('open'));$('dim').classList.remove('open');if(cur){const c=cur;cur=null;const m=marks.find(x=>x.id===c.id);if(m)draw(m)}}
 $('dim').onclick=()=>{if($('sName1').classList.contains('open')&&!user())return;if($('sMark').classList.contains('open'))saveMark(true);else closeSheets()};
 
 const urls=[];
-function thumbs(){urls.splice(0).forEach(u=>URL.revokeObjectURL(u));$('mPhotos').innerHTML=curPhotos.map((p,i)=>{let u;if(p.blob){u=URL.createObjectURL(p.blob);urls.push(u)}else u=sync.url(p.path);return `<div><img src="${u}" alt=""><button data-i="${i}" aria-label="사진 삭제">×</button></div>`}).join('');
-  $('mPhotos').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!confirm('이 사진을 지울까요?'))return;const p=curPhotos.splice(+b.dataset.i,1)[0];if(p.saved)removed.push(p);thumbs()})}
+function thumbs(){urls.splice(0).forEach(u=>URL.revokeObjectURL(u));$('mPhotos').innerHTML=curPhotos.map((p,i)=>{let u;if(p.blob){u=URL.createObjectURL(p.blob);urls.push(u)}else u=sync.url(p.path);return `<div><img src="${u}" alt="" data-i="${i}"><button data-i="${i}" aria-label="사진 삭제">×</button></div>`}).join('');
+  $('mPhotos').querySelectorAll('img').forEach(im=>im.onclick=()=>viewer(+im.dataset.i));
+  $('mPhotos').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(!await ask('이 사진을 삭제하시겠습니까?'))return;const p=curPhotos.splice(+b.dataset.i,1)[0];if(p.saved)removed.push(p);thumbs()})}
 async function openMark(id){
-  const m=marks.find(x=>x.id===id);if(!m)return;m.memo_prev=m.memo||'';
+  const m=marks.find(x=>x.id===id);if(!m)return;m.memo_prev=m.memo||'';m.memo_open=m.memo||'';
   const prev=cur;cur=m;if(prev&&prev.id!==m.id){const pm=marks.find(x=>x.id===prev.id);pm&&draw(pm)}draw(m);
   $('mTitle').textContent=label(m);
   $('mSub').textContent=`${stamp(m.time)} · ${m.src==='gps'?'내 위치(오차 약 '+m.acc+'m)':'지도에서 지정'} · ${m.lat.toFixed(6)}, ${m.lng.toFixed(6)}`;
@@ -254,7 +276,12 @@ async function openMark(id){
   curPhotos=[];for(const pid of m.photos){const p=await get('photos',pid);if(p)curPhotos.push({...p,saved:true})}
   thumbs();openSheet('sMark');
 }
-async function addFiles(files){for(const f of files){if(!f.type.startsWith('image/'))continue;curPhotos.push({id:newId(),blob:f,type:f.type,time:Date.now(),lat:me?me.lat:null,lng:me?me.lng:null,acc:me?Math.round(me.acc):null,orig:f.name})}thumbs();await saveMark(false);toast('사진 '+files.length+'장 저장됨')}
+async function addFiles(files){for(const f of files){if(!f.type.startsWith('image/'))continue;curPhotos.push({id:newId(),blob:f,type:f.type,time:Date.now(),lat:me?me.lat:null,lng:me?me.lng:null,acc:me?Math.round(me.acc):null,orig:f.name})}thumbs();await savePhotos();toast('사진 '+files.length+'장 저장됨')}
+async function savePhotos(){
+  const m=cur;if(!m)return;
+  for(const p of curPhotos)if(!p.saved){await put('photos',{id:p.id,mark:m.id,blob:p.blob,type:p.type,time:p.time,lat:p.lat,lng:p.lng,acc:p.acc,orig:p.orig});p.saved=true;if(!m.photos.includes(p.id))m.photos.push(p.id)}
+  m.dirty=true;m.rev=(m.rev||0)+1;await put('marks',m);sync.push();
+}
 $('mCam').onclick=()=>$('fCam').click();$('mGal').onclick=()=>$('fGal').click();
 $('fCam').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 $('fGal').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
@@ -271,28 +298,55 @@ async function saveMark(close){
   if(close){closeSheets();toast(label(m)+' 저장됨')}
 }
 $('mSave').onclick=()=>saveMark(true);
-$('mDel').onclick=async()=>{const m=cur;if(!m||!confirm(label(m)+' 마크와 사진을 모두 지울까요?'+(sync.on?' (팀원 화면에서도 지워집니다)':'')))return;for(const id of m.photos){const p=await get('photos',id);if(p&&p.path)sync.rmPath(p.path);await del('photos',id)}await del('marks',m.id);sync.rmMark(m.id);map.removeLayer(layers[m.id]);delete layers[m.id];marks=marks.filter(x=>x.id!==m.id);cur=null;closeSheets();toast('삭제했습니다')};
+$('mCancel').onclick=()=>{removed=[];closeSheets()};
+$('mDel').onclick=async()=>{const m=cur;if(!m||!await ask('삭제하시겠습니까?'))return;for(const id of m.photos){const p=await get('photos',id);if(p&&p.path)sync.rmPath(p.path);await del('photos',id)}await del('marks',m.id);sync.rmMark(m.id);map.removeLayer(layers[m.id]);delete layers[m.id];marks=marks.filter(x=>x.id!==m.id);cur=null;closeSheets();toast('삭제했습니다')};
 $('mMove').onclick=async()=>{const m=cur;await saveMark(false);map.setView([m.lat,m.lng],Math.max(map.getZoom(),18));moving=m.id;$('hint').textContent=label(m)+' 새 위치에 십자선을 맞추세요';
   pick(async(ll,src)=>{m.lat=ll.lat;m.lng=ll.lng;m.src=src;m.acc=src==='gps'&&me?Math.round(me.acc):null;m.dirty=true;m.rev=(m.rev||0)+1;await put('marks',m);draw(m);sync.push();openMark(m.id)})};
 
 /* list */
 $('blist').onclick=()=>{
   $('lSub').textContent=`${marks.length}개 · 사진 ${marks.reduce((a,m)=>a+m.photos.length,0)}장`;
-  $('lItems').innerHTML=marks.length?marks.map(m=>`<button class="item" data-id="${esc(m.id)}"><span class="num">${esc(label(m))}</span><span class="t">${esc(m.memo||'(메모 없음)')}</span><span class="c">사진 ${m.photos.length}</span></button>`).join(''):'<div class="empty">아직 마크가 없습니다. 아래 \'마크 추가\'를 누르거나 지도를 길게 누르세요.</div>';
+  $('lItems').innerHTML=marks.length?marks.map(m=>`<button class="item" data-id="${esc(m.id)}"><span class="num" style="background:${safeCol(colOf(m))}">${esc(label(m))}</span><span class="t">${esc(m.memo||'(메모 없음)')}</span><span class="c">사진 ${m.photos.length}</span></button>`).join(''):'<div class="empty">아직 마크가 없습니다. 아래 \'마크 추가\'를 누르거나 지도를 길게 누르세요.</div>';
   $('lItems').querySelectorAll('.item').forEach(b=>b.onclick=()=>{const m=marks.find(x=>x.id===b.dataset.id);map.setView([m.lat,m.lng],Math.max(map.getZoom(),18));openMark(m.id)});
   openSheet('sList')};
 
 /* name */
 function askName(){$('nm').value=user();openSheet('sName1');setTimeout(()=>$('nm').focus(),250)}
 const cleanName=s=>s.replace(/[\\/:*?"<>|&#'%]/g,'').trim().slice(0,12);
-$('nmOk').onclick=()=>{const v=cleanName($('nm').value);if(!v){toast('이름을 입력하세요');return}LS.set('name',v);$('who').textContent=v;closeSheets()};
+$('nmOk').onclick=()=>{const v=cleanName($('nm').value);if(!v){toast('이름을 입력하세요');return}LS.set('name',v);if(!LS.get('color',''))LS.set('color',hashCol(v));paintMine();$('who').textContent=v;marks.forEach(draw);closeSheets()};
 $('who').onclick=()=>$('bopt').onclick();
 $('sNameOk').onclick=async()=>{const v=cleanName($('sName').value);if(!v)return;LS.set('name',v);$('who').textContent=v;for(const m of marks){if(m.dev&&m.dev!==DEV)continue;m.name=v;m.dirty=true;m.rev=(m.rev||0)+1;await put('marks',m);draw(m)}sync.push();toast('이름을 바꿨습니다')};
 if(user())$('who').textContent=user();else askName();
 
 /* export */
-$('bset').onclick=()=>{$('eSub').textContent=`${user()||'이름 없음'} · 마크 ${marks.length}개 · 사진 ${marks.reduce((a,m)=>a+m.photos.length,0)}장`;openSheet('sSet')};
-$('bopt').onclick=()=>{$('sName').value=user();planStat();openSheet('sOpt')};
+$('bopt').onclick=()=>{$('sName').value=user();$('eSub').textContent=`· 마크 ${marks.length}개 · 사진 ${marks.reduce((a,m)=>a+m.photos.length,0)}장`;drawSw();planStat();openSheet('sOpt')};
+/* my colour */
+function paintMine(){document.documentElement.style.setProperty('--mine',myColor())}
+function drawSw(){const c=myColor();$('swatch').innerHTML=PAL.map(([n,h])=>`<button data-c="${h}" class="${h===c?'on':''}" style="background:${h}" aria-label="${n}"></button>`).join('');
+  $('swatch').querySelectorAll('button').forEach(b=>b.onclick=async()=>{LS.set('color',b.dataset.c);paintMine();drawSw();
+    for(const m of marks){if(m.dev===DEV||(!m.dev&&m.name===user())){m.color=b.dataset.c;m.dirty=true;m.rev=(m.rev||0)+1;await put('marks',m)}draw(m)}sync.push()})}
+paintMine();
+
+/* ---------- photo viewer (pinch / double-tap zoom) ---------- */
+let pvI=0,pvS=1,pvX=0,pvY=0,pvW=0,pvH=0;const pts=new Map();let pinch=null,lastTap=0,pvUrl=null;
+function pvFit(){const W=innerWidth,H=innerHeight;pvS=Math.min(W/pvW,H/pvH);pvX=(W-pvW*pvS)/2;pvY=(H-pvH*pvS)/2;pvApply()}
+function pvApply(){$('pvImg').style.transform=`translate(${pvX}px,${pvY}px) scale(${pvS})`}
+function pvShow(i){pvI=(i+curPhotos.length)%curPhotos.length;const p=curPhotos[pvI];if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}
+  const u=p.blob?(pvUrl=URL.createObjectURL(p.blob)):sync.url(p.path);const im=$('pvImg');im.onload=()=>{pvW=im.naturalWidth;pvH=im.naturalHeight;pvFit()};im.src=u;
+  $('pvC').textContent=`${pvI+1} / ${curPhotos.length}`;$('pvP').style.display=$('pvN').style.display=curPhotos.length>1?'block':'none'}
+function viewer(i){$('pv').classList.add('open');pvShow(i)}
+$('pvX').onclick=()=>{$('pv').classList.remove('open');$('pvImg').src='';if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}};
+$('pvP').onclick=()=>pvShow(pvI-1);$('pvN').onclick=()=>pvShow(pvI+1);
+const zoomAt=(cx,cy,ns)=>{const min=Math.min(innerWidth/pvW,innerHeight/pvH);ns=Math.max(min,Math.min(min*8,ns));pvX=cx-(cx-pvX)*ns/pvS;pvY=cy-(cy-pvY)*ns/pvS;pvS=ns;pvApply()};
+$('pv').addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;$('pv').setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:pvS}}
+  else{const t=Date.now();if(t-lastTap<300){const min=Math.min(innerWidth/pvW,innerHeight/pvH);if(pvS>min*1.05)pvFit();else zoomAt(e.clientX,e.clientY,min*3)}lastTap=t}});
+$('pv').addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId);const n={x:e.clientX,y:e.clientY};pts.set(e.pointerId,n);
+  if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.s*d/pinch.d)}
+  else if(pts.size===1){pvX+=n.x-o.x;pvY+=n.y-o.y;pvApply()}});
+const pvUp=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null};
+$('pv').addEventListener('pointerup',pvUp);$('pv').addEventListener('pointercancel',pvUp);
+$('pv').addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,pvS*(e.deltaY<0?1.2:1/1.2))},{passive:false});
 
 /* ---------- shared storage (Supabase) ---------- */
 const sync=(()=>{
@@ -304,12 +358,14 @@ const sync=(()=>{
   const chip=$('sync');
   async function pending(){return marks.filter(m=>m.dirty).length+LS.get('rmMarks',[]).length}
   async function show(){if(!on){chip.style.display='none';return}chip.style.display='block';const n=await pending();
-    chip.textContent=!navigator.onLine?`오프라인 · 보낼 것 ${n}건`:err?`공유 오류 · 보낼 것 ${n}건`:n?`공유 중… ${n}건`:(live?'공유 연결됨':'공유 연결 중…');
-    chip.style.color=!navigator.onLine||err?'#A93B47':'#414F67'}
+    const ok=navigator.onLine&&!err&&live;
+    chip.innerHTML=`<span class="dot" style="background:${ok?'#2fb35a':'#d64545'}"></span>`+esc(!navigator.onLine?`오프라인 · 보낼 것 ${n}건`:err?`공유 오류 · 보낼 것 ${n}건`:n?`공유 중… ${n}건`:(live?'공유 연결됨':'공유 연결 중…'));
+    chip.style.color='#414F67'}
   async function shrink(b){try{const bm=await createImageBitmap(b,{imageOrientation:'from-image'});const k=Math.min(1,2000/Math.max(bm.width,bm.height));
     const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
     return await new Promise(r=>c.toBlob(x=>r(x||b),'image/jpeg',.85))}catch(e){return b}}
-  const row=m=>({id:m.id,no:m.no,name:m.name,dev:m.dev||DEV,lat:m.lat,lng:m.lng,acc:m.acc,src:m.src,time:m.time,memo:m.memo||'',photos:m.ph||[],deleted:false});
+  let noColor=LS.get('noColorCol',false);
+  const row=m=>{const r={id:m.id,no:m.no,name:m.name,dev:m.dev||DEV,lat:m.lat,lng:m.lng,acc:m.acc,src:m.src,time:m.time,memo:m.memo||'',photos:m.ph||[],deleted:false};if(!noColor)r.color=m.color||null;return r};
   async function push(){
     if(!on)return;if(busy){again=true;return}busy=true;
     try{
@@ -326,7 +382,9 @@ const sync=(()=>{
         for(const pid of m.photos){const p=await get('photos',pid);if(!p)continue;
           if(!p.path){const path=`${m.id}/${p.id}.jpg`;const body=await shrink(p.blob);const {error}=await cl.storage.from(B).upload(path,body,{contentType:'image/jpeg',upsert:true});if(error)throw error;p.path=path;await put('photos',p)}
           ph.push({id:p.id,path:p.path,time:p.time,lat:p.lat,lng:p.lng,acc:p.acc})}
-        m.ph=ph;const {data,error}=await cl.from('marks').upsert(row(m)).select('updated_at').single();if(error)throw error;
+        m.ph=ph;let {data,error}=await cl.from('marks').upsert(row(m)).select('updated_at').single();
+        if(error&&/color/i.test(error.message||'')&&!noColor){noColor=true;({data,error}=await cl.from('marks').upsert(row(m)).select('updated_at').single())}
+        if(error)throw error;
         if(m.rev===r0){m.dirty=false;m.rmPh=[]}else again=true;await put('marks',m);
       }
       err='';
@@ -340,7 +398,7 @@ const sync=(()=>{
     const ids=[];
     for(const q of r.photos||[]){ids.push(q.id);const p=await get('photos',q.id);if(!p)await put('photos',{id:q.id,mark:r.id,path:q.path,type:'image/jpeg',time:q.time,lat:q.lat,lng:q.lng,acc:q.acc});else if(!p.path){p.path=q.path;await put('photos',p)}}
     if(m)for(const id of m.photos)if(!ids.includes(id))await del('photos',id);
-    const n={id:r.id,no:r.no,name:r.name,dev:r.dev,lat:r.lat,lng:r.lng,acc:r.acc,src:r.src,time:+r.time,memo:r.memo||'',photos:ids,dirty:false};
+    const n={id:r.id,no:r.no,name:r.name,dev:r.dev,color:r.color||null,lat:r.lat,lng:r.lng,acc:r.acc,src:r.src,time:+r.time,memo:r.memo||'',photos:ids,dirty:false};
     await put('marks',n);if(m)marks[i]=n;else marks.push(n);draw(n);
     if(cur&&cur.id===n.id&&$('sMark').classList.contains('open')&&$('mMemo').value===(m&&m.memo||'')){openMark(n.id)}
   }
@@ -382,23 +440,23 @@ let TL=null;
 async function tileList(){if(!TL)TL=await fetch('tiles.json',{cache:'no-cache'}).then(r=>r.json());return TL}
 async function planStat(){
   if(!('caches' in window)){$('dlInfo').textContent='이 브라우저는 저장을 지원하지 않습니다';$('dlAll').disabled=true;return}
-  try{const [l,c]=await Promise.all([tileList(),caches.open('plan-v2')]);const k=(await c.keys()).length;
-    $('dlInfo').textContent=`저장된 계획도 ${Math.min(k,l.length)} / ${l.length}칸`+(k>=l.length?' · 전체 저장 완료':' · 한 번 본 부분은 자동 저장');
-    if(k>=l.length)$('dlAll').textContent='계획도 전체 저장됨'}catch(e){}
+  try{const [l,c]=await Promise.all([tileList(),caches.open('plan-v3')]);const k=(await c.keys()).length;
+    $('dlInfo').textContent=`${Math.min(k,l.length)} / ${l.length}칸 저장`+(k>=l.length?'':' · 본 부분은 자동 저장');
+    if(k>=l.length)$('dlAll').textContent='미리 받기 완료'}catch(e){}
 }
 let dling=false;
 $('dlAll').onclick=async()=>{
   if(dling)return;dling=true;$('dlAll').disabled=true;
   try{
-    const l=await tileList(),c=await caches.open('plan-v2');
+    const l=await tileList(),c=await caches.open('plan-v3');
     const have=new Set((await c.keys()).map(r=>new URL(r.url).pathname.replace(/^.*?\/t\//,'t/')));
     const todo=l.filter(p=>!have.has(p));let done=l.length-todo.length,fail=0,i=0;
     const show=()=>{$('dlAll').textContent=`받는 중 ${Math.round(done/l.length*100)}%`;$('dlInfo').textContent=`${done} / ${l.length}칸`+(fail?` · 실패 ${fail}`:'')};
     show();
     const work=async()=>{while(i<todo.length){const p=todo[i++];try{const r=await fetch(p);if(r.ok){await c.put(p,r)}else fail++}catch(e){fail++}done++;if(done%20===0)show()}};
     await Promise.all(Array.from({length:6},work));
-    show();$('dlAll').textContent=fail?'다시 받기 (실패분)':'계획도 전체 저장됨';toast(fail?`일부(${fail}칸)를 못 받았습니다. 다시 눌러주세요`:'계획도 전체를 저장했습니다');
-  }catch(e){toast('저장 중 문제가 생겼습니다. 인터넷 연결을 확인하세요');$('dlAll').textContent='계획도 전체 미리 받기'}
+    show();$('dlAll').textContent=fail?'다시 받기':'미리 받기 완료';toast(fail?`일부(${fail}칸)를 못 받았습니다. 다시 눌러주세요`:'계획도 전체를 저장했습니다');
+  }catch(e){toast('저장 중 문제가 생겼습니다. 인터넷 연결을 확인하세요');$('dlAll').textContent='계획도 미리 받기'}
   dling=false;$('dlAll').disabled=false;
 };
 async function buildZip(){
