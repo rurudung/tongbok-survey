@@ -440,7 +440,7 @@ let TL=null;
 async function tileList(){if(!TL)TL=await fetch('tiles.json',{cache:'no-cache'}).then(r=>r.json());return TL}
 async function planStat(){
   if(!('caches' in window)){$('dlInfo').textContent='이 브라우저는 저장을 지원하지 않습니다';$('dlAll').disabled=true;return}
-  try{const [l,c]=await Promise.all([tileList(),caches.open('plan-v3')]);const k=(await c.keys()).length;
+  try{const [l,c]=await Promise.all([tileList(),caches.open('plan-v4')]);const k=(await c.keys()).length;
     $('dlInfo').textContent=`${Math.min(k,l.length)} / ${l.length}칸 저장`+(k>=l.length?'':' · 본 부분은 자동 저장');
     if(k>=l.length)$('dlAll').textContent='미리 받기 완료'}catch(e){}
 }
@@ -448,7 +448,7 @@ let dling=false;
 $('dlAll').onclick=async()=>{
   if(dling)return;dling=true;$('dlAll').disabled=true;
   try{
-    const l=await tileList(),c=await caches.open('plan-v3');
+    const l=await tileList(),c=await caches.open('plan-v4');
     const have=new Set((await c.keys()).map(r=>new URL(r.url).pathname.replace(/^.*?\/t\//,'t/')));
     const todo=l.filter(p=>!have.has(p));let done=l.length-todo.length,fail=0,i=0;
     const show=()=>{$('dlAll').textContent=`받는 중 ${Math.round(done/l.length*100)}%`;$('dlInfo').textContent=`${done} / ${l.length}칸`+(fail?` · 실패 ${fail}`:'')};
