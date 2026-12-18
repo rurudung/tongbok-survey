@@ -223,7 +223,7 @@ const loaded=load().catch(()=>toast('저장소를 열 수 없습니다. 크롬 �
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 async function addMark(ll,src){
   const no=marks.filter(m=>m.name===user()).reduce((a,m)=>Math.max(a,m.no),0)+1;
-  const m={id:newId(),no,name:user(),dev:DEV,lat:ll.lat,lng:ll.lng,acc:src==='gps'&&me?Math.round(me.acc):null,src,time:Date.now(),memo:'',photos:[],dirty:true};
+  const m={id:newId(),no,name:user(),dev:DEV,lat:ll.lat,lng:ll.lng,acc:src==='gps'&&me?Math.round(me.acc):null,src,time:Date.now(),memo:'',photos:[],dirty:true,rev:1};
   await put('marks',m);marks.push(m);draw(m);openMark(m.id);sync.push();
 }
 /* pick mode */
@@ -265,14 +265,15 @@ async function saveMark(close){
   for(const p of curPhotos)if(!p.saved){await put('photos',{id:p.id,mark:m.id,blob:p.blob,type:p.type,time:p.time,lat:p.lat,lng:p.lng,acc:p.acc,orig:p.orig});p.saved=true}
   for(const p of removed){await del('photos',p.id);if(p.path)sync.rmPath(p.path)}removed=[];
   const ph=curPhotos.map(p=>p.id);
-  if(m.memo!==m.memo_prev||JSON.stringify(ph)!==JSON.stringify(m.photos)){m.dirty=true;m.by=user()}
+  if(m.memo!==m.memo_prev||JSON.stringify(ph)!==JSON.stringify(m.photos)){m.dirty=true;m.rev=(m.rev||0)+1;m.by=user()}
+  m.rmPh=(m.rmPh||[]).concat(m.photos.filter(id=>!ph.includes(id)));
   m.photos=ph;m.memo_prev=m.memo;await put('marks',m);if(m.dirty)sync.push();
   if(close){closeSheets();toast(label(m)+' 저장됨')}
 }
 $('mSave').onclick=()=>saveMark(true);
 $('mDel').onclick=async()=>{const m=cur;if(!m||!confirm(label(m)+' 마크와 사진을 모두 지울까요?'+(sync.on?' (팀원 화면에서도 지워집니다)':'')))return;for(const id of m.photos){const p=await get('photos',id);if(p&&p.path)sync.rmPath(p.path);await del('photos',id)}await del('marks',m.id);sync.rmMark(m.id);map.removeLayer(layers[m.id]);delete layers[m.id];marks=marks.filter(x=>x.id!==m.id);cur=null;closeSheets();toast('삭제했습니다')};
 $('mMove').onclick=async()=>{const m=cur;await saveMark(false);map.setView([m.lat,m.lng],Math.max(map.getZoom(),18));moving=m.id;$('hint').textContent=label(m)+' 새 위치에 십자선을 맞추세요';
-  pick(async(ll,src)=>{m.lat=ll.lat;m.lng=ll.lng;m.src=src;m.acc=src==='gps'&&me?Math.round(me.acc):null;m.dirty=true;await put('marks',m);draw(m);sync.push();openMark(m.id)})};
+  pick(async(ll,src)=>{m.lat=ll.lat;m.lng=ll.lng;m.src=src;m.acc=src==='gps'&&me?Math.round(me.acc):null;m.dirty=true;m.rev=(m.rev||0)+1;await put('marks',m);draw(m);sync.push();openMark(m.id)})};
 
 /* list */
 $('blist').onclick=()=>{
@@ -286,7 +287,7 @@ function askName(){$('nm').value=user();openSheet('sName1');setTimeout(()=>$('nm
 const cleanName=s=>s.replace(/[\\/:*?"<>|&#'%]/g,'').trim().slice(0,12);
 $('nmOk').onclick=()=>{const v=cleanName($('nm').value);if(!v){toast('이름을 입력하세요');return}LS.set('name',v);$('who').textContent=v;closeSheets()};
 $('who').onclick=()=>$('bopt').onclick();
-$('sNameOk').onclick=async()=>{const v=cleanName($('sName').value);if(!v)return;LS.set('name',v);$('who').textContent=v;for(const m of marks){if(m.dev&&m.dev!==DEV)continue;m.name=v;m.dirty=true;await put('marks',m);draw(m)}sync.push();toast('이름을 바꿨습니다')};
+$('sNameOk').onclick=async()=>{const v=cleanName($('sName').value);if(!v)return;LS.set('name',v);$('who').textContent=v;for(const m of marks){if(m.dev&&m.dev!==DEV)continue;m.name=v;m.dirty=true;m.rev=(m.rev||0)+1;await put('marks',m);draw(m)}sync.push();toast('이름을 바꿨습니다')};
 if(user())$('who').textContent=user();else askName();
 
 /* export */
@@ -316,12 +317,17 @@ const sync=(()=>{
       const rm=LS.get('rmPaths',[]);if(rm.length){const {error}=await cl.storage.from(B).remove(rm);if(!error)LS.set('rmPaths',[])}
       for(const id of LS.get('rmMarks',[])){const {error}=await cl.from('marks').update({deleted:true}).eq('id',id);if(error)throw error;LS.set('rmMarks',LS.get('rmMarks',[]).filter(x=>x!==id))}
       for(const m of marks.filter(x=>x.dirty)){
+        const r0=m.rev;
+        // merge photos another phone added meanwhile (unless removed here)
+        const {data:cur0}=await cl.from('marks').select('photos,deleted').eq('id',m.id).maybeSingle();
+        if(cur0&&cur0.deleted){m.dirty=false;await put('marks',m);continue}
+        if(cur0)for(const q of cur0.photos||[]){if(!m.photos.includes(q.id)&&!(m.rmPh||[]).includes(q.id)){m.photos.push(q.id);if(!await get('photos',q.id))await put('photos',{id:q.id,mark:m.id,path:q.path,type:'image/jpeg',time:q.time,lat:q.lat,lng:q.lng,acc:q.acc})}}
         const ph=[];
         for(const pid of m.photos){const p=await get('photos',pid);if(!p)continue;
           if(!p.path){const path=`${m.id}/${p.id}.jpg`;const body=await shrink(p.blob);const {error}=await cl.storage.from(B).upload(path,body,{contentType:'image/jpeg',upsert:true});if(error)throw error;p.path=path;await put('photos',p)}
           ph.push({id:p.id,path:p.path,time:p.time,lat:p.lat,lng:p.lng,acc:p.acc})}
         m.ph=ph;const {data,error}=await cl.from('marks').upsert(row(m)).select('updated_at').single();if(error)throw error;
-        m.dirty=false;await put('marks',m);
+        if(m.rev===r0){m.dirty=false;m.rmPh=[]}else again=true;await put('marks',m);
       }
       err='';
     }catch(e){if(e!=='off'){err=String(e&&e.message||e);console.warn('sync',e)}}
@@ -353,7 +359,7 @@ const sync=(()=>{
   async function start(){
     if(!on)return;
     // first time on this phone: send existing local marks
-    if(!LS.get('synced0',false)){for(const m of marks){m.dirty=true;m.dev=m.dev||DEV;await put('marks',m)}LS.set('synced0',true)}
+    if(!LS.get('synced0',false)){for(const m of marks){m.dirty=true;m.rev=(m.rev||0)+1;m.dev=m.dev||DEV;await put('marks',m)}LS.set('synced0',true)}
     show();await pull();push();listen();
     addEventListener('online',()=>{show();pull().then(push)});addEventListener('offline',show);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull().then(push)}});
