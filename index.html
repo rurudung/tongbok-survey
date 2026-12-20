@@ -148,6 +148,7 @@ input[type=range]{width:100%}
 <h2>설정</h2>
 <div id="instBox" style="display:none"><button class="btn pri" id="inst" style="width:100%">휴대폰에 앱으로 설치</button><div class="sub" style="margin:6px 0 0">설치하면 홈 화면에 '통복천 현장조사' 아이콘이 생깁니다. 찍어둔 마크와 사진은 그대로 이어집니다.</div></div>
 <div class="sub" id="instHint" style="margin:0"></div>
+<div class="sub" id="appVer" style="margin:10px 0 0;font-size:12px"></div>
 <label class="f">내 마크 색</label>
 <div class="sw" id="swatch"></div>
 <label class="f">배경지도</label>
@@ -173,6 +174,10 @@ input[type=range]{width:100%}
 <script>
 {
 const $=id=>document.getElementById(id);
+/* app version + whether the browser is still auto-darkening the page (diagnostic) */
+{const d=document.createElement('div');d.style.cssText='display:none;background-color:canvas;color-scheme:light';document.body.appendChild(d);
+ const dark=getComputedStyle(d).backgroundColor!=='rgb(255, 255, 255)';d.remove();
+ const v=document.getElementById('appVer');if(v)v.textContent='앱 버전 2026-12-20c · 시스템 다크 '+(matchMedia('(prefers-color-scheme: dark)').matches?'켜짐':'꺼짐')+' · 자동 어둡게 '+(dark?'감지됨':'없음');}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pad=n=>String(n).padStart(2,'0');
 const stamp=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
