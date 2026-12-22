@@ -109,6 +109,9 @@ input[type=range]{width:100%}
 .pv.sec .nv{left:50%;right:auto;margin:0 0 0 -22px;transform:rotate(90deg)}
 .pv.sec .pr{top:calc(env(safe-area-inset-top) + 12px)}
 .pv.sec .nx{top:auto;bottom:calc(env(safe-area-inset-bottom) + 12px)}
+/* PC (mouse): drawing shown upright, normal caption/arrow layout */
+.pv.sec.up .cnt{left:0;right:0;top:auto;bottom:14px;transform:none;background:none;text-align:center}
+.pv.sec.up .nv{top:50%;bottom:auto;margin:-22px 0 0 0;transform:none}.pv.sec.up .pr{left:10px}.pv.sec.up .nx{left:auto;right:10px}
 .sta{background:none;border:0}
 .sta i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(65,79,103,.85);box-shadow:0 0 0 1px rgba(255,255,255,.6)}
 .me{width:20px!important;height:20px!important;margin:-10px 0 0 -10px!important;border-radius:50%;background:#1f6fd1;border:3px solid #fff;box-shadow:0 0 0 2px rgba(31,111,209,.35),0 1px 5px rgba(0,0,0,.4)}
@@ -363,18 +366,20 @@ paintMine();
 let pvI=0,pvS=1,pvX=0,pvY=0,pvW=0,pvH=0;const pts=new Map();let pinch=null,lastTap=0,pvUrl=null;
 let pvMode='photo';/* 'photo' = mark photos, 'sec' = station cross-sections */
 /* sec mode: keep the drawing clear of the caption (left strip), close button (top-right) and ‹ › buttons (top/bottom) */
-const pvIns=()=>pvMode==='sec'?{l:50,r:14,t:66,b:66}:{l:0,r:0,t:0,b:0};
+const secUpright=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+const pvIns=()=>pvMode==='sec'?(secUpright()?{l:64,r:64,t:60,b:48}:{l:50,r:14,t:66,b:66}):{l:0,r:0,t:0,b:0};
 const pvMin=()=>{const q=pvIns();return Math.min((innerWidth-q.l-q.r)/pvW,(innerHeight-q.t-q.b)/pvH)};
 function pvFit(){const q=pvIns(),W=innerWidth-q.l-q.r,H=innerHeight-q.t-q.b;pvS=Math.min(W/pvW,H/pvH);pvX=q.l+(W-pvW*pvS)/2;pvY=q.t+(H-pvH*pvS)/2;pvApply()}
 function pvApply(){$(pvMode==='sec'?'pvSvg':'pvImg').style.transform=`translate(${pvX}px,${pvY}px) scale(${pvS})`}
 /* sections are drawn inline (shadow root) so the page's KoPub @font-face applies to their text; page CSS/ids stay isolated */
 const pvSh=$('pvSvg').attachShadow({mode:'open'});
 let secTok=0;
-function secLoad(src){const t=++secTok;pvSh.innerHTML='';
+function secLoad(src,up){const t=++secTok;pvSh.innerHTML='';
   fetch(src).then(r=>{if(!r.ok)throw 0;return r.text()}).then(txt=>{if(t!==secTok)return;
     const d=new DOMParser().parseFromString(txt,'image/svg+xml'),sv=d.documentElement;if(!sv||sv.localName!=='svg')throw 0;
     sv.querySelectorAll('script,foreignObject').forEach(n=>n.remove());
     sv.querySelectorAll('*').forEach(n=>{for(const a of [...n.attributes])if(/^on/i.test(a.name))n.removeAttribute(a.name)});
+    if(up){const g=[...sv.children].find(n=>n.localName==='g'&&/^matrix\(0 1 -1 0 /.test(n.getAttribute('transform')||''));if(g){const vb=(sv.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);g.removeAttribute('transform');sv.setAttribute('viewBox',`0 0 ${vb[3]} ${vb[2]}`)}}
     sv.setAttribute('width','100%');sv.setAttribute('height','100%');sv.style.display='block';
     pvSh.innerHTML='<style>:host{font-family:KoPub,sans-serif}</style>';pvSh.appendChild(document.importNode(sv,true))})
   .catch(()=>{if(t===secTok)toast('단면도를 불러오지 못했습니다 (인터넷 연결 확인)')})}
@@ -382,7 +387,7 @@ function pvShow(i){const n=pvMode==='sec'?secKeys.length:curPhotos.length;if(!n)
   const im=$('pvImg');
   if(pvMode==='sec'){const k=secKeys[pvI],s=SEC[k];
     // SVG: naturalWidth may be 0 -> use viewBox size from index.json as layout size
-    pvW=+s.w||1000;pvH=+s.h||1000;const h=$('pvSvg');h.style.width=pvW+'px';h.style.height=pvH+'px';pvFit();secLoad(encodeURI(s.svg));
+    const up=secUpright();$('pv').classList.toggle('up',up);pvW=+(up?s.h:s.w)||1000;pvH=+(up?s.w:s.h)||1000;const h=$('pvSvg');h.style.width=pvW+'px';h.style.height=pvH+'px';pvFit();secLoad(encodeURI(s.svg),up);
     $('pvC').textContent=k+' 횡단면'}
   else{const p=curPhotos[pvI];
     const u=p.blob?(pvUrl=URL.createObjectURL(p.blob)):sync.url(p.path);im.onload=()=>{pvW=im.naturalWidth;pvH=im.naturalHeight;pvFit()};im.src=u;
@@ -394,7 +399,7 @@ function viewer(i){pvPush();pvMode='photo';$('pv').classList.remove('sec');$('pv
 function secViewer(k){const i=secKeys.indexOf(k);if(i<0)return;pvPush();pvMode='sec';$('pv').classList.add('sec','open');pvShow(i)}
 addEventListener('popstate',()=>{if($('pv').classList.contains('open'))pvClose()});
 $('pvX').onclick=()=>{if(history.state&&history.state.pv)history.back();else pvClose()};
-function pvClose(){$('pv').classList.remove('open','sec');const im=$('pvImg');im.onload=null;im.removeAttribute('src');secTok++;pvSh.innerHTML='';pvMode='photo';if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}}
+function pvClose(){$('pv').classList.remove('open','sec','up');const im=$('pvImg');im.onload=null;im.removeAttribute('src');secTok++;pvSh.innerHTML='';pvMode='photo';if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}}
 addEventListener('resize',()=>{if($('pv').classList.contains('open')&&pvW)pvFit()});
 $('pvP').onclick=()=>pvShow(pvI-1);$('pvN').onclick=()=>pvShow(pvI+1);
 const zoomAt=(cx,cy,ns)=>{const min=pvMin();ns=Math.max(min,Math.min(min*(pvMode==='sec'?12:8),ns));pvX=cx-(cx-pvX)*ns/pvS;pvY=cy-(cy-pvY)*ns/pvS;pvS=ns;pvApply()};
