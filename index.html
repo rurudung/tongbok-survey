@@ -53,6 +53,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .picking .hint{display:block}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:#fff;border-radius:18px 18px 0 0;z-index:2000;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -4px 24px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .2s}
 .sheet.open{transform:none}
+@media (min-width:760px){.sheet{left:auto;right:16px;width:440px;max-height:calc(100vh - 120px);border-radius:16px 16px 0 0}}
 .dim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1999;display:none}.dim.open{display:block}
 .sheet h2{margin:0 0 4px;font-size:20px}
 .sub{color:var(--grey);font-size:13px;margin-bottom:12px}
